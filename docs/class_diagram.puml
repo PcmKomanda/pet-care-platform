@@ -1,0 +1,239 @@
+' https://pdf.plantuml.net/PlantUML_Language_Reference_Guide_en.pdf
+@startuml Class diagram
+
+enum UserRole {
+  PET_OWNER
+  CARETAKER
+  COMPANY_MANAGER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum PetSpecies {
+  DOG
+  CAT
+  BIRD
+  RABBIT
+  OTHER
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ServiceStatus {
+  ACTIVE
+  TEMPORARILY_UNAVAILABLE
+  INACTIVE
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  IN_PROGRESS
+  COMPLETED
+}
+
+class User {
+  -id: Integer
+  -username: String
+  -fullName: String
+  -email: String
+  -passwordHash: String
+  -role: UserRole
+  -status: AccountStatus
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateProfile()
+  +changePassword()
+  +blockAccount()
+  +unblockAccount()
+}
+
+class Pet {
+  -id: Integer
+  -name: String
+  -description: String
+  -species: PetSpecies
+  -breed: String
+  -birthDate: Date
+  -weight: BigDecimal
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateDetails()
+  +calculateAge(): Integer
+}
+
+class Company {
+  -id: Integer
+  -name: String
+  -description: String
+  -address: String
+  -phoneNumber: String
+  -email: String
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateDetails()
+  +addService()
+  +deactivateService()
+  +getWorkHours(): List<WorkHours>
+  +isOpenAt(dateTime: DateTime): Boolean
+}
+
+class WorkHours {
+  -id: Integer
+  -dayOfWeek: DayOfWeek
+  -startTime: Time
+  -endTime: Time
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateDetails()
+}
+
+class Service {
+  -id: Integer
+  -name: String
+  -description: String
+  -durationMinutes: Integer
+  -species: List<PetSpecies>
+  -minPetWeight: BigDecimal [0..1]
+  -maxPetWeight: BigDecimal [0..1]
+  -status: ServiceStatus
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateDetails()
+  +changeStatus()
+  +addTimeSlot()
+  +checkAvailability(dateTime: DateTime): Boolean
+}
+
+class ServiceTimeSlot {
+  -id: Integer
+  -price: BigDecimal
+  -maxAnimals: Integer
+  -startDateTime: DateTime
+  -endDateTime: DateTime
+  -isAvailable: Boolean
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateDetails()
+  +markAsUnavailable()
+  +markAsAvailable()
+}
+
+class Reservation {
+  -id: Integer
+  -bookedPrice: BigDecimal
+  -status: ReservationStatus
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  -cancellationReason: String
+  +cancel()
+  +confirm()
+  +reject()
+  +start()
+  +complete()
+}
+
+class ServiceReport {
+  -id: Integer
+  -actualStartTime: DateTime
+  -actualEndTime: DateTime
+  -activityDescription: String
+  -distanceWalked: BigDecimal [0..1]
+  -isPetFed: Boolean [0..1]
+  -incidentDescription: String [0..1]
+  -petBehaviorDescription: String [0..1]
+  -clientBehaviorDescription: String [0..1]
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +startService()
+  +endService()
+  +addIncident(description: String)
+  +markPetFed()
+  +addDistanceWalked(distance: BigDecimal)
+}
+
+class ServicePhoto {
+  -id: Integer
+  -fileUrl: String
+  -uploadedAt: DateTime
+  -description: String
+}
+
+class Review {
+  -id: Integer
+  -rating: Integer
+  -comment: String
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  -isActive: Boolean
+  +updateReview()
+  +deactivate()
+}
+
+class Message {
+  -id: Integer
+  -content: String
+  -sentAt: DateTime
+  -readAt: DateTime
+  -editedAt: DateTime
+  +send()
+  +markAsRead()
+  +editContent()
+}
+
+class Comment {
+  -id: Integer
+  -content: String
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  -isDeleted: Boolean
+  +editContent()
+  +delete()
+}
+
+User "1" -- "0..*" Pet : owns
+Pet "1" -- "0..*" Reservation : is booked for
+
+User "1" -- "1" Company : manages
+User "0..*" -- "0..1" Company : works for
+Company "0..1" -- "0..*" WorkHours : has
+User "0..1" -- "0..*" WorkHours : has
+
+Company "1" -- "0..*" Service : offers
+User "0..*" -- "0..*" Service : can perform
+Service "1" -- "0..*" ServiceTimeSlot : has
+ServiceTimeSlot "1" -- "0..*" Reservation : is reserved in
+
+User "1" -- "0..*" Reservation : makes
+User "0..1" -- "0..*" Reservation : is assigned to
+Reservation "1" -- "0..1" ServiceReport : has
+ServiceReport "1" -- "0..*" ServicePhoto : contains
+
+Reservation "1" -- "0..*" Review : has
+User "1" -- "0..*" Review : writes
+Review "0..*" -- "0..1" User : reviews
+Review "0..*" -- "0..1" Company : reviews
+
+Reservation "1" -- "0..*" Message : contains
+User "1" -- "0..*" Message : sends
+User "1" -- "0..*" Message : receives
+
+User "1" -- "0..*" Comment : writes
+Comment "0..*" -- "0..1" User : appears on profile
+Comment "0..*" -- "0..1" Company : appears on profile
+Comment "1" -- "0..*" Comment : has replies
+@enduml
