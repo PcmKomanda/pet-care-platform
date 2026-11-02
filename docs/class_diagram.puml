@@ -205,7 +205,7 @@ class Comment {
   +delete()
 }
 
-User "1" -- "0..*" Pet : owns
+User "1" o-- "0..*" Pet : owns
 Pet "1" -- "0..*" Reservation : is booked for
 
 User "1" -- "1" Company : manages
@@ -213,15 +213,15 @@ User "0..*" -- "0..1" Company : works for
 Company "0..1" -- "0..*" WorkHours : has
 User "0..1" -- "0..*" WorkHours : has
 
-Company "1" -- "0..*" Service : offers
+Company "1" *-- "0..*" Service : offers
 User "0..*" -- "0..*" Service : can perform
-Service "1" -- "0..*" ServiceTimeSlot : has
+Service "1" *-- "0..*" ServiceTimeSlot : has
 ServiceTimeSlot "1" -- "0..*" Reservation : is reserved in
 
 User "1" -- "0..*" Reservation : makes
 User "0..1" -- "0..*" Reservation : is assigned to
-Reservation "1" -- "0..1" ServiceReport : has
-ServiceReport "1" -- "0..*" ServicePhoto : contains
+Reservation "1" *-- "0..1" ServiceReport : has
+ServiceReport "1" *-- "0..*" ServicePhoto : contains
 
 Reservation "1" -- "0..*" Review : has
 User "1" -- "0..*" Review : writes

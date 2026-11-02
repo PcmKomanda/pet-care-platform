@@ -2,8 +2,8 @@
 
 ## Dizainas ir klasės
 
-- [ ] Suprojektuoti sistemos klasių diagramą, atitinkančią OOP principus ir leidžiančią paprastai kurti ir valdyti visus projekto objektus - **[2 balai]**
-- [ ] Aprašyti visas suprojektuotas klases, su tinkamai parinktais klasės kintamaisiais ir jų tipais; klasės turi būti tarpusavyje susijusios (pageidautinas kompozicijos arba agregacijos ryšys) - **[1 balas]**
+- [x] Suprojektuoti sistemos klasių diagramą, atitinkančią OOP principus ir leidžiančią paprastai kurti ir valdyti visus projekto objektus - **[2 balai]**
+- [x] Aprašyti visas suprojektuotas klases, su tinkamai parinktais klasės kintamaisiais ir jų tipais; klasės turi būti tarpusavyje susijusios (pageidautinas kompozicijos arba agregacijos ryšys) - **[1 balas]**
 
 ## CRUD
 
