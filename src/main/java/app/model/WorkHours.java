@@ -1,6 +1,7 @@
 package app.model;
 
 import app.enums.DayOfWeek;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -8,16 +9,28 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "work_hours")
 public class WorkHours {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private DayOfWeek dayOfWeek;
     private LocalTime startTime;
     private LocalTime endTime;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", nullable = false)
     private Company company;
-    private final List<Break> breaks = new ArrayList<>();
+    @OneToMany(mappedBy = "workHours", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Break> breaks = new ArrayList<>();
+
+    protected WorkHours() {
+    }
 
     public WorkHours(DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime, Company company) {
         LocalDateTime now = LocalDateTime.now();

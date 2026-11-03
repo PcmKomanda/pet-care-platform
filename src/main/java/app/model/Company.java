@@ -2,6 +2,7 @@ package app.model;
 
 import app.enums.DayOfWeek;
 import app.enums.ServiceStatus;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,7 +11,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "companies")
 public class Company {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String name;
     private String description;
@@ -18,16 +23,27 @@ public class Company {
     private String city;
     private String phoneNumber;
     private String email;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id")
     private User manager;
-    private final List<User> employees = new ArrayList<>();
-    private final List<WorkHours> workHours = new ArrayList<>();
-    private final List<VacationPeriod> vacationPeriods = new ArrayList<>();
-    private final List<Service> services = new ArrayList<>();
-    private final List<Review> reviews = new ArrayList<>();
-    private final List<Comment> profileComments = new ArrayList<>();
+    @OneToMany(mappedBy = "employerCompany")
+    private List<User> employees = new ArrayList<>();
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WorkHours> workHours = new ArrayList<>();
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<VacationPeriod> vacationPeriods = new ArrayList<>();
+    @OneToMany(mappedBy = "company")
+    private List<Service> services = new ArrayList<>();
+    @OneToMany(mappedBy = "reviewedCompany")
+    private List<Review> reviews = new ArrayList<>();
+    @OneToMany(mappedBy = "company")
+    private List<Comment> profileComments = new ArrayList<>();
+
+    protected Company() {
+    }
 
     public Company(String name, String description, String address, String city, String phoneNumber, String email, User manager) {
         validateCompanyData(name, address, city, phoneNumber, email);

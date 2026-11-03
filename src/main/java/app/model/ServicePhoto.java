@@ -1,14 +1,25 @@
 package app.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "service_photos")
 public class ServicePhoto {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    private final String fileUrl;
+    private String fileUrl;
     private String description;
-    private final LocalDateTime uploadedAt;
+    private LocalDateTime uploadedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_report_id", nullable = false)
     private ServiceReport serviceReport;
+
+    protected ServicePhoto() {
+    }
 
     public ServicePhoto(String fileUrl, String description, ServiceReport serviceReport) {
         validateServicePhotoData(fileUrl);

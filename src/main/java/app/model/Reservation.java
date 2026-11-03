@@ -3,6 +3,7 @@ package app.model;
 import app.enums.AccountStatus;
 import app.enums.PetSpecies;
 import app.enums.ReservationStatus;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -10,21 +11,41 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "reservations")
 public class Reservation {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    private final BigDecimal bookedPrice;
+    private BigDecimal bookedPrice;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ReservationStatus status;
     private String cancellationReason;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pet_id", nullable = false)
     private Pet pet;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_time_slot_id", nullable = false)
     private ServiceTimeSlot serviceTimeSlot;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
     private User customer;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "caretaker_id")
     private User caretaker;
+    @OneToOne(mappedBy = "reservation")
     private ServiceReport serviceReport;
-    private final List<Review> reviews = new ArrayList<>();
-    private final List<Message> messages = new ArrayList<>();
+    @OneToMany(mappedBy = "reservation")
+    private List<Review> reviews = new ArrayList<>();
+    @OneToMany(mappedBy = "reservation")
+    private List<Message> messages = new ArrayList<>();
+
+    protected Reservation() {
+    }
 
     public Reservation(BigDecimal bookedPrice, ReservationStatus status, Pet pet, ServiceTimeSlot serviceTimeSlot, User customer, User caretaker) {
         LocalDateTime now = LocalDateTime.now();

@@ -1,17 +1,33 @@
 package app.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "messages")
 public class Message {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+    @Column(nullable = false)
     private String content;
-    private final LocalDateTime sentAt;
+    private LocalDateTime sentAt;
     private LocalDateTime readAt;
     private LocalDateTime editedAt;
-    private final User sender;
-    private final User receiver;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sender_id", nullable = false)
+    private User sender;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "receiver_id", nullable = false)
+    private User receiver;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reservation_id", nullable = false)
     private Reservation reservation;
+
+    protected Message() {
+    }
 
     public Message(String content, User sender, User receiver, Reservation reservation) {
         LocalDateTime now = LocalDateTime.now();

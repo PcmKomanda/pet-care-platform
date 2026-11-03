@@ -1,16 +1,27 @@
 package app.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+@Entity
+@Table(name = "breaks")
 public class Break {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private LocalTime startTime;
     private LocalTime endTime;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_hours_id", nullable = false)
     private WorkHours workHours;
+
+    protected Break() {
+    }
 
     public Break(LocalTime startTime, LocalTime endTime, WorkHours workHours) {
         LocalDateTime now = LocalDateTime.now();

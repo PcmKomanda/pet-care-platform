@@ -156,10 +156,16 @@
 ## Grafinė vartotojo sąsaja
 
 - [ ] Vienas pagrindinis langas ir bent po 1 iššokantį langą (perspėjimo ar klaidos pranešimas, spalvos ar failo
-      pasirinkimo dialogas) ir 1 papildomą langą - **[1 balas]**
-- [ ] Panaudotas meniu arba tab'ų juosta atskirų sistemos dalių valdymui - **[1 balas]**
-- [ ] Naudojami standartiniai elementai: duomenų įvedimo laukai, mygtukai ir pan. - **[1 balas]**
-- [ ] Panaudoti sudėtingesni grafiniai elementai: lentelė, pasirinkimų sąrašas (su sugeneruotomis iš turimų duomenų
-      reikšmėmis, o ne statinėmis) ir pan. - **[1 balas]**
-- [ ] Realizuota duomenų įvedimo kontrolė ir klaidų pranešimai - **[1 balas]**
-- [ ] CRUD funkcionalumas grafinėje vartotojo sąsajoje - **[2 balai]**
+      pasirinkimo dialogas) ir 1 papildomą langą - **[1 balas]** - *pagrindinis langas ir klaidos alertai (DB nepasiekiamas,
+      redagavimo atmetimas) yra; trūksta papildomo lango*
+- [x] Panaudotas meniu arba tab'ų juosta atskirų sistemos dalių valdymui - **[1 balas]** - *kairės pusės navigacijos
+      juosta (sidebar) kiekvienos rolės vaizde*
+- [x] Naudojami standartiniai elementai: duomenų įvedimo laukai, mygtukai ir pan. - **[1 balas]** - *prisijungimo /
+      registracijos forma, mygtukai, perjungimo radiobuttonai*
+- [x] Panaudoti sudėtingesni grafiniai elementai: lentelė, pasirinkimų sąrašas (su sugeneruotomis iš turimų duomenų
+      reikšmėmis, o ne statinėmis) ir pan. - **[1 balas]** - *vartotojų lentelė (TableView) su duomenimis iš DB,
+      redaguojami langeliai (teksto laukai, pasirinkimų sąrašai rolėms ir būsenoms)*
+- [x] Realizuota duomenų įvedimo kontrolė ir klaidų pranešimai - **[1 balas]** - *registracijos laukų validacija,
+      klaidų pranešimai formoje, netinkamų redagavimų atmetimas su alertu*
+- [ ] CRUD funkcionalumas grafinėje vartotojo sąsajoje - **[2 balai]** - *Users skyriuje atlikta R (lentelė) ir U
+      (profilio, rolės, būsenos redagavimas, blokavimas); trūksta C ir D bei kitų klasių skyrių*

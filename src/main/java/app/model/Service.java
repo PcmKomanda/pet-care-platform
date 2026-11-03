@@ -3,6 +3,7 @@ package app.model;
 import app.enums.PetSpecies;
 import app.enums.ServiceStatus;
 import app.enums.ServiceType;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -10,22 +11,44 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "services")
 public class Service {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String name;
     private String description;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ServiceType type;
     private int durationMinutes;
+    @ElementCollection(targetClass = PetSpecies.class)
+    @CollectionTable(name = "service_species", joinColumns = @JoinColumn(name = "service_id"))
+    @Column(name = "species", nullable = false)
+    @Enumerated(EnumType.STRING)
     private List<PetSpecies> species = new ArrayList<>();
     private BigDecimal minPetWeight;
     private BigDecimal maxPetWeight;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ServiceStatus status;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", nullable = false)
     private Company company;
-    private final List<User> performers = new ArrayList<>();
-    private final List<ServiceTimeSlot> timeSlots = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(name = "service_performers",
+            joinColumns = @JoinColumn(name = "service_id"),
+            inverseJoinColumns = @JoinColumn(name = "performer_id"))
+    private List<User> performers = new ArrayList<>();
+    @OneToMany(mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ServiceTimeSlot> timeSlots = new ArrayList<>();
+
+    protected Service() {
+    }
 
     public Service(String name, String description, ServiceType type, int durationMinutes, List<PetSpecies> species, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status, Company company) {
         LocalDateTime now = LocalDateTime.now();
@@ -35,7 +58,7 @@ public class Service {
         this.description = description;
         this.type = type;
         this.durationMinutes = durationMinutes;
-        this.species = species;
+        this.species = species != null ? new ArrayList<>(species) : new ArrayList<>();
         this.minPetWeight = minPetWeight;
         this.maxPetWeight = maxPetWeight;
         this.status = status;
@@ -57,7 +80,7 @@ public class Service {
         this.description = description;
         this.type = type;
         this.durationMinutes = durationMinutes;
-        this.species = species;
+        this.species = species != null ? new ArrayList<>(species) : new ArrayList<>();
         this.minPetWeight = minPetWeight;
         this.maxPetWeight = maxPetWeight;
         this.status = status;
@@ -164,7 +187,7 @@ public class Service {
         this.description = description;
         this.type = type;
         this.durationMinutes = durationMinutes;
-        this.species = species;
+        this.species = species != null ? new ArrayList<>(species) : new ArrayList<>();
         this.minPetWeight = minPetWeight;
         this.maxPetWeight = maxPetWeight;
         this.status = status;

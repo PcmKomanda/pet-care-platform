@@ -1,21 +1,38 @@
 package app.model;
 
 import app.enums.ReservationStatus;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "reviews")
 public class Review {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private int rating;
+    @Column(nullable = false)
     private String comment;
     private Boolean isActive;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id", nullable = false)
     private User author;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewed_user_id")
     private User reviewedUser;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewed_company_id")
     private Company reviewedCompany;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reservation_id", nullable = false)
     private Reservation reservation;
+
+    protected Review() {
+    }
 
     public Review(int rating, String comment, Boolean isActive, User author, Reservation reservation, User reviewedUser, Company reviewedCompany) {
         LocalDateTime now = LocalDateTime.now();

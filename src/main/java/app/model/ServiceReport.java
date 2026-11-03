@@ -1,6 +1,7 @@
 package app.model;
 
 import app.enums.ReservationStatus;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -8,7 +9,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "service_reports")
 public class ServiceReport {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private LocalDateTime actualStartTime;
     private LocalDateTime actualEndTime;
@@ -17,11 +22,17 @@ public class ServiceReport {
     private Boolean isPetFed;
     private String incidentReport;
     private String petBehaviorNotes;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reservation_id", nullable = false)
     private Reservation reservation;
-    private final List<ServicePhoto> photos = new ArrayList<>();
+    @OneToMany(mappedBy = "serviceReport", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ServicePhoto> photos = new ArrayList<>();
+
+    protected ServiceReport() {
+    }
 
     public ServiceReport(LocalDateTime actualStartTime, LocalDateTime actualEndTime, String activityDescription, BigDecimal distanceWalked, Boolean isPetFed, String incidentReport, String petBehaviorNotes, Reservation reservation) {
         LocalDateTime now = LocalDateTime.now();

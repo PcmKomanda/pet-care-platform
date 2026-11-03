@@ -1,6 +1,7 @@
 package app.model;
 
 import app.enums.ReservationStatus;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -8,18 +9,28 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "service_time_slots")
 public class ServiceTimeSlot {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private BigDecimal price;
     private int maxAnimals;
     private LocalDateTime startDateTime;
     private LocalDateTime endDateTime;
     private boolean isAvailable;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_id", nullable = false)
     private Service service;
-    private final List<Reservation> reservations = new ArrayList<>();
+    @OneToMany(mappedBy = "serviceTimeSlot")
+    private List<Reservation> reservations = new ArrayList<>();
+
+    protected ServiceTimeSlot() {
+    }
 
     public ServiceTimeSlot(BigDecimal price, int maxAnimals, LocalDateTime startDateTime, LocalDateTime endDateTime, boolean isAvailable, Service service) {
         LocalDateTime now = LocalDateTime.now();

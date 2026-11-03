@@ -2,35 +2,62 @@ package app.model;
 
 import app.enums.AccountStatus;
 import app.enums.UserRole;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name="users")
 public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    private final String username;
+    private  String username;
     private String fullName;
     private String email;
     private String passwordHash;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private UserRole role;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private AccountStatus status;
-    private final LocalDateTime createdAt;
+    private  LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    private final List<Pet> pets = new ArrayList<>();
-    private final List<Message> sentMessages = new ArrayList<>();
-    private final List<Message> receivedMessages = new ArrayList<>();
-    private final List<Reservation> reservations = new ArrayList<>();
-    private final List<Reservation> assignedReservations = new ArrayList<>();
-    private final List<Service> performedServices = new ArrayList<>();
-    private final List<Review> writtenReviews = new ArrayList<>();
-    private final List<Review> receivedReviews = new ArrayList<>();
-    private final List<Comment> comments = new ArrayList<>();
-    private final List<Comment> profileComments = new ArrayList<>();
+    @OneToMany(mappedBy = "owner")
+    private List<Pet> pets = new ArrayList<>();
+    @OneToMany(mappedBy = "sender")
+    private List<Message> sentMessages = new ArrayList<>();
+    @OneToMany(mappedBy = "receiver")
+    private List<Message> receivedMessages = new ArrayList<>();
+    @OneToMany(mappedBy = "customer")
+    private List<Reservation> reservations = new ArrayList<>();
+    @OneToMany(mappedBy = "caretaker")
+    private List<Reservation> assignedReservations = new ArrayList<>();
+    @ManyToMany(mappedBy = "performers")
+    private List<Service> performedServices = new ArrayList<>();
+    @OneToMany(mappedBy = "author")
+    private List<Review> writtenReviews = new ArrayList<>();
+    @OneToMany(mappedBy = "reviewedUser")
+    private List<Review> receivedReviews = new ArrayList<>();
+    @OneToMany(mappedBy = "author")
+    private List<Comment> comments = new ArrayList<>();
+    @OneToMany(mappedBy = "profileOwner")
+    private List<Comment> profileComments = new ArrayList<>();
+    @OneToOne(mappedBy = "manager")
     private Company managedCompany;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employer_company_id")
     private Company employerCompany;
+
+    protected User() {
+        this.username = null;
+        this.createdAt = null;
+    }
 
     public User(String username, String fullName, String email, String passwordHash, UserRole role) {
         validateUserData(username, fullName, email, passwordHash, role);

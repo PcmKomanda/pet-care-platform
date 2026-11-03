@@ -2,6 +2,7 @@ package app.model;
 
 import app.enums.PetSpecies;
 import app.enums.UserRole;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,19 +12,31 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "pets")
 public class Pet {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String name;
     private String description;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private PetSpecies species;
     private String breed;
     private LocalDate birthDate;
     private BigDecimal weight;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
     private User owner;
 
-    private final List<Reservation> reservations = new ArrayList<>();
+    @OneToMany(mappedBy = "pet")
+    private List<Reservation> reservations = new ArrayList<>();
+
+    protected Pet() {
+    }
 
     public Pet(String name, String description, PetSpecies species, String breed, LocalDate birthDate, BigDecimal weight, User owner) {
         LocalDateTime now = LocalDateTime.now();

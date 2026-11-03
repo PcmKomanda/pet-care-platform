@@ -1,16 +1,27 @@
 package app.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "vacation_periods")
 public class VacationPeriod {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private LocalDate startDate;
     private LocalDate endDate;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", nullable = false)
     private Company company;
+
+    protected VacationPeriod() {
+    }
 
     public VacationPeriod(LocalDate startDate, LocalDate endDate, Company company) {
         LocalDateTime now = LocalDateTime.now();
