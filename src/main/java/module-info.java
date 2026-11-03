@@ -1,8 +1,7 @@
-module com.example.kursinis {
+module app {
     requires javafx.controls;
     requires javafx.fxml;
 
-
-    opens com.example.kursinis to javafx.fxml;
-    exports com.example.kursinis;
+    exports app;
+    opens app to javafx.fxml, javafx.graphics;
 }

@@ -1,4 +1,4 @@
-package com.example.kursinis;
+package app;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
