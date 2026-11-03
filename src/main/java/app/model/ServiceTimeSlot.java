@@ -1,7 +1,11 @@
 package app.model;
 
+import app.enums.ReservationStatus;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ServiceTimeSlot {
@@ -14,23 +18,30 @@ public class ServiceTimeSlot {
     private final LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public ServiceTimeSlot(BigDecimal price, int maxAnimals, LocalDateTime startDateTime, LocalDateTime endDateTime, boolean isAvailable) {
+    private Service service;
+    private final List<Reservation> reservations = new ArrayList<>();
+
+    public ServiceTimeSlot(BigDecimal price, int maxAnimals, LocalDateTime startDateTime, LocalDateTime endDateTime, boolean isAvailable, Service service) {
         LocalDateTime now = LocalDateTime.now();
         validateTimeSlotData(price, maxAnimals, startDateTime, endDateTime);
+        validateService(service);
         this.price = price;
         this.maxAnimals = maxAnimals;
         this.startDateTime = startDateTime;
         this.endDateTime = endDateTime;
         this.isAvailable = isAvailable;
+        this.service = service;
         this.createdAt = now;
         this.updatedAt = now;
+        service.addTimeSlotReference(this);
     }
 
-    public ServiceTimeSlot(int id, BigDecimal price, int maxAnimals, LocalDateTime startDateTime, LocalDateTime endDateTime, boolean isAvailable, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public ServiceTimeSlot(int id, BigDecimal price, int maxAnimals, LocalDateTime startDateTime, LocalDateTime endDateTime, boolean isAvailable, Service service, LocalDateTime createdAt, LocalDateTime updatedAt) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
         validateTimeSlotData(price, maxAnimals, startDateTime, endDateTime);
+        validateService(service);
         if (createdAt == null || updatedAt == null) {
             throw new IllegalArgumentException("Timestamps cannot be null.");
         }
@@ -43,8 +54,10 @@ public class ServiceTimeSlot {
         this.startDateTime = startDateTime;
         this.endDateTime = endDateTime;
         this.isAvailable = isAvailable;
+        this.service = service;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        service.addTimeSlotReference(this);
     }
 
     private void validateTimeSlotData(BigDecimal price, int maxAnimals, LocalDateTime startDateTime, LocalDateTime endDateTime) {
@@ -59,6 +72,12 @@ public class ServiceTimeSlot {
         }
         if (endDateTime.isBefore(startDateTime)) {
             throw new IllegalArgumentException("End date/time cannot be before start date/time.");
+        }
+    }
+
+    private void validateService(Service service) {
+        if (service == null) {
+            throw new IllegalArgumentException("Service cannot be null.");
         }
     }
 
@@ -94,14 +113,37 @@ public class ServiceTimeSlot {
         return updatedAt;
     }
 
+    public Service getService() {
+        return service;
+    }
+
+    public List<Reservation> getReservations() {
+        return Collections.unmodifiableList(reservations);
+    }
+
     public void updateDetails(BigDecimal price, int maxAnimals, LocalDateTime startDateTime, LocalDateTime endDateTime, boolean isAvailable) {
         validateTimeSlotData(price, maxAnimals, startDateTime, endDateTime);
+        validateMaxAnimals(maxAnimals);
         this.price = price;
         this.maxAnimals = maxAnimals;
         this.startDateTime = startDateTime;
         this.endDateTime = endDateTime;
         this.isAvailable = isAvailable;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    private void validateMaxAnimals(int newMaxAnimals) {
+        long occupyingReservations = reservations.stream()
+                .filter(reservation -> reservation.getStatus() != ReservationStatus.CANCELLED
+                        && reservation.getStatus() != ReservationStatus.REJECTED)
+                .count();
+
+        if (newMaxAnimals < occupyingReservations) {
+            throw new IllegalArgumentException(
+                    "Max animals cannot be reduced below the number of existing reservations ("
+                            + occupyingReservations + ")."
+            );
+        }
     }
 
     public void markAsUnavailable() {
@@ -112,5 +154,19 @@ public class ServiceTimeSlot {
     public void markAsAvailable() {
         this.isAvailable = true;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    void setServiceReference(Service service) {
+        this.service = service;
+    }
+
+    void addReservationReference(Reservation reservation) {
+        if (!reservations.contains(reservation)) {
+            reservations.add(reservation);
+        }
+    }
+
+    void removeReservationReference(Reservation reservation) {
+        reservations.remove(reservation);
     }
 }

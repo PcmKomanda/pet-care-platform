@@ -6,32 +6,46 @@ public class ServicePhoto {
     private int id;
     private final String fileUrl;
     private String description;
-    private final LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private final LocalDateTime uploadedAt;
 
-    public ServicePhoto(String fileUrl, String description) {
+    private ServiceReport serviceReport;
+
+    public ServicePhoto(String fileUrl, String description, ServiceReport serviceReport) {
         validateServicePhotoData(fileUrl);
+        validateServiceReport(serviceReport);
         this.fileUrl = fileUrl;
         this.description = description;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.serviceReport = serviceReport;
+        this.uploadedAt = LocalDateTime.now();
+        serviceReport.addPhotoReference(this);
     }
 
-    public ServicePhoto(int id, String fileUrl, String description, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public ServicePhoto(int id, String fileUrl, String description, LocalDateTime uploadedAt, ServiceReport serviceReport) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
         validateServicePhotoData(fileUrl);
+        validateServiceReport(serviceReport);
+        if (uploadedAt == null) {
+            throw new IllegalArgumentException("Uploaded timestamp cannot be null.");
+        }
         this.id = id;
         this.fileUrl = fileUrl;
         this.description = description;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+        this.uploadedAt = uploadedAt;
+        this.serviceReport = serviceReport;
+        serviceReport.addPhotoReference(this);
     }
 
     private void validateServicePhotoData(String fileUrl) {
         if (fileUrl == null || fileUrl.isBlank()) {
             throw new IllegalArgumentException("File URL cannot be empty.");
+        }
+    }
+
+    private void validateServiceReport(ServiceReport serviceReport) {
+        if (serviceReport == null) {
+            throw new IllegalArgumentException("Service report cannot be null.");
         }
     }
 
@@ -49,15 +63,18 @@ public class ServicePhoto {
 
     public void setDescription(String description) {
         this.description = description;
-        this.updatedAt = LocalDateTime.now();
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public LocalDateTime getUploadedAt() {
+        return uploadedAt;
     }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
+    public ServiceReport getServiceReport() {
+        return serviceReport;
+    }
+
+    void setServiceReportReference(ServiceReport serviceReport) {
+        this.serviceReport = serviceReport;
     }
 
 }

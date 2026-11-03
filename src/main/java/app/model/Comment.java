@@ -1,6 +1,9 @@
 package app.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class Comment {
     private int id;
@@ -8,34 +11,43 @@ public class Comment {
     private final Comment parentComment;
     private final User author;
     private final Company company;
+    private final User profileOwner;
     private Boolean isDeleted;
     private final LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public Comment(String content, User author, Comment parentComment, Company company) {
+    private final List<Comment> replies = new ArrayList<>();
+
+    public Comment(String content, User author, Comment parentComment, Company company, User profileOwner) {
         validateCommentData(content, author);
+        validateSingleProfileTarget(company, profileOwner);
         this.content = content;
         this.parentComment = parentComment;
         this.company = company;
+        this.profileOwner = profileOwner;
         this.author = author;
         this.isDeleted = false;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
+        wireReferences(parentComment, author, company, profileOwner);
     }
 
-    public Comment(int id, String content, Comment parentComment, User author, Company company, Boolean isDeleted, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Comment(int id, String content, Comment parentComment, User author, Company company, User profileOwner, Boolean isDeleted, LocalDateTime createdAt, LocalDateTime updatedAt) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
         validateCommentData(content, author);
+        validateSingleProfileTarget(company, profileOwner);
         this.id = id;
         this.content = content;
         this.parentComment = parentComment;
         this.company = company;
+        this.profileOwner = profileOwner;
         this.author = author;
         this.isDeleted = isDeleted;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        wireReferences(parentComment, author, company, profileOwner);
     }
 
     private void validateCommentData(String content, User author) {
@@ -45,8 +57,26 @@ public class Comment {
         if (author == null) {
             throw new IllegalArgumentException("Author cannot be null.");
         }
-        if (company == null) {
-            throw new IllegalArgumentException("Company cannot be null.");
+    }
+
+    private void validateSingleProfileTarget(Company company, User profileOwner) {
+        if ((company == null) == (profileOwner == null)) {
+            throw new IllegalArgumentException(
+                    "A comment must target either a user profile or a company profile, but not both."
+            );
+        }
+    }
+
+    private void wireReferences(Comment parentComment, User author, Company company, User profileOwner) {
+        author.addCommentReference(this);
+        if (company != null) {
+            company.addProfileCommentReference(this);
+        }
+        if (profileOwner != null) {
+            profileOwner.addProfileCommentReference(this);
+        }
+        if (parentComment != null) {
+            parentComment.addReplyReference(this);
         }
     }
 
@@ -70,6 +100,10 @@ public class Comment {
         return company;
     }
 
+    public User getProfileOwner() {
+        return profileOwner;
+    }
+
     public Boolean isDeleted() {
         return isDeleted;
     }
@@ -80,6 +114,10 @@ public class Comment {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public List<Comment> getReplies() {
+        return Collections.unmodifiableList(replies);
     }
 
     public void editContent(String newContent) {
@@ -93,5 +131,11 @@ public class Comment {
     public void delete() {
         this.isDeleted = true;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    void addReplyReference(Comment reply) {
+        if (!replies.contains(reply)) {
+            replies.add(reply);
+        }
     }
 }

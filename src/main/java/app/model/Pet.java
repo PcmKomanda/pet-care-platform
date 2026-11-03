@@ -7,6 +7,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class Pet {
     private int id;
@@ -19,6 +22,8 @@ public class Pet {
     private final LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private User owner;
+
+    private final List<Reservation> reservations = new ArrayList<>();
 
     public Pet(String name, String description, PetSpecies species, String breed, LocalDate birthDate, BigDecimal weight, User owner) {
         LocalDateTime now = LocalDateTime.now();
@@ -34,6 +39,10 @@ public class Pet {
         this.owner = owner;
         this.createdAt = now;
         this.updatedAt = this.createdAt;
+
+        if (owner != null) {
+            owner.addPetReference(this);
+        }
     }
 
     public Pet(int id, String name, String description, PetSpecies species, String breed, LocalDate birthDate, BigDecimal weight, LocalDateTime createdAt, LocalDateTime updatedAt, User owner) {
@@ -41,7 +50,6 @@ public class Pet {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
         validatePetData(name, description, species, breed, birthDate, weight, createdAt, updatedAt);
-        validateOwner(owner);
         this.id = id;
         this.name = name;
         this.description = description;
@@ -52,6 +60,10 @@ public class Pet {
         this.owner = owner;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+
+        if (owner != null) {
+            owner.addPetReference(this);
+        }
     }
 
     private static void validatePetData(String name, String description, PetSpecies species, String breed, LocalDate birthDate, BigDecimal weight, LocalDateTime createdAt, LocalDateTime updatedAt) {
@@ -127,6 +139,10 @@ public class Pet {
         return updatedAt;
     }
 
+    public List<Reservation> getReservations() {
+        return Collections.unmodifiableList(reservations);
+    }
+
     public void updateDetails(String name, String description, PetSpecies species, String breed, LocalDate birthDate, BigDecimal weight) {
         LocalDateTime now = LocalDateTime.now();
         validatePetData(name, description, species, breed, birthDate, weight, createdAt, now);
@@ -162,5 +178,15 @@ public class Pet {
 
     public int calculateAge() {
         return Period.between(birthDate, LocalDate.now()).getYears();
+    }
+
+    void addReservationReference(Reservation reservation) {
+        if (!reservations.contains(reservation)) {
+            reservations.add(reservation);
+        }
+    }
+
+    void removeReservationReference(Reservation reservation) {
+        reservations.remove(reservation);
     }
 }

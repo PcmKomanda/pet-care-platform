@@ -46,112 +46,112 @@
 - [x] **C - Create:** Realizuoti konstruktorius įmonei sukurti.
 - [x] **R - Read:** Realizuoti get metodus ir įmonės informacijos gavimą.
 - [x] **U - Update:** Realizuoti `updateDetails()` įmonės informacijai atnaujinti.
-- [ ] **C - Create:** Realizuoti `addService()` paslaugai pridėti.
-- [ ] **U - Update:** Realizuoti `deactivateService()` paslaugai deaktyvuoti.
-- [ ] **R - Read:** Realizuoti `getWorkHours()` darbo valandoms gauti.
-- [ ] Realizuoti `isOpenAt()` įmonės darbo laikui patikrinti.
+- [x] **C - Create:** Realizuoti `addService()` paslaugai pridėti.
+- [x] **U - Update:** Realizuoti `deactivateService()` paslaugai deaktyvuoti.
+- [x] **R - Read:** Realizuoti `getWorkHours()` darbo valandoms gauti.
+- [x] Realizuoti `isOpenAt()` įmonės darbo laikui patikrinti.
 - [x] Realizuoti įmonės duomenų validaciją.
 - [ ] **D - Delete:** Realizuoti įmonės sudėtinių objektų šalinimą pagal verslo taisykles.
 
 ### WorkHours (Darbo laikas)
 
-- [ ] **C - Create:** Realizuoti konstruktorius darbo laikui sukurti.
-- [ ] **R - Read:** Realizuoti get metodus darbo laikui gauti.
-- [ ] **U - Update:** Realizuoti `updateDetails()` darbo laikui atnaujinti.
+- [x] **C - Create:** Realizuoti konstruktorius darbo laikui sukurti.
+- [x] **R - Read:** Realizuoti get metodus darbo laikui gauti.
+- [x] **U - Update:** Realizuoti `updateDetails()` darbo laikui atnaujinti.
 - [ ] **D - Delete:** Realizuoti darbo laiko įrašų šalinimą.
-- [ ] Realizuoti darbo laiko validaciją.
+- [x] Realizuoti darbo laiko validaciją.
 - [ ] Užtikrinti, kad darbo laikas priklausytų arba įmonei, arba prižiūrėtojui.
 
 ### Service (Paslauga)
 
-- [ ] **C - Create:** Realizuoti konstruktorius paslaugai sukurti.
-- [ ] **R - Read:** Realizuoti get metodus paslaugos informacijai gauti.
-- [ ] **U - Update:** Realizuoti `updateDetails()` paslaugos informacijai atnaujinti.
-- [ ] **U - Update:** Realizuoti `changeStatus()` paslaugos būsenai pakeisti.
-- [ ] **C - Create:** Realizuoti `addTimeSlot()` laiko intervalui pridėti.
-- [ ] **R - Read:** Realizuoti `checkAvailability()` paslaugos prieinamumui patikrinti.
-- [ ] Realizuoti paslaugos duomenų validaciją.
-- [ ] Realizuoti prižiūrėtojų priskyrimą paslaugoms.
-- [ ] **D - Delete:** Realizuoti laiko intervalų šalinimą; neleisti pašalinti paslaugų, turinčių rezervacijų istoriją.
+- [x] **C - Create:** Realizuoti konstruktorius paslaugai sukurti.
+- [x] **R - Read:** Realizuoti get metodus paslaugos informacijai gauti.
+- [x] **U - Update:** Realizuoti `updateDetails()` paslaugos informacijai atnaujinti.
+- [x] **U - Update:** Realizuoti `changeStatus()` paslaugos būsenai pakeisti.
+- [x] **C - Create:** Realizuoti `addTimeSlot()` laiko intervalui pridėti.
+- [x] **R - Read:** Realizuoti `checkAvailability()` paslaugos prieinamumui patikrinti.
+- [x] Realizuoti paslaugos duomenų validaciją.
+- [x] Realizuoti prižiūrėtojų priskyrimą paslaugoms.
+- [x] **D - Delete:** Realizuoti laiko intervalų šalinimą; neleisti pašalinti paslaugų, turinčių rezervacijų istoriją.
 
 ### ServiceTimeSlot (Paslaugos laiko intervalas)
 
-- [ ] **C - Create:** Realizuoti konstruktorius laiko intervalui sukurti.
-- [ ] **R - Read:** Realizuoti get metodus laiko intervalo informacijai gauti.
-- [ ] **U - Update:** Realizuoti `updateDetails()` laiko intervalo informacijai atnaujinti.
-- [ ] **U - Update:** Realizuoti `markAsUnavailable()` ir `markAsAvailable()` prieinamumui keisti.
-- [ ] **D - Delete:** Realizuoti laiko intervalų šalinimą.
-- [ ] Patikrinti, ar pabaigos laikas yra vėlesnis už pradžios laiką.
-- [ ] Patikrinti, ar kaina ir maksimalus gyvūnų skaičius yra teigiami.
-- [ ] Neleisti sumažinti maksimalaus gyvūnų skaičiaus žemiau jau atliktų rezervacijų skaičiaus.
+- [x] **C - Create:** Realizuoti konstruktorius laiko intervalui sukurti.
+- [x] **R - Read:** Realizuoti get metodus laiko intervalo informacijai gauti.
+- [x] **U - Update:** Realizuoti `updateDetails()` laiko intervalo informacijai atnaujinti.
+- [x] **U - Update:** Realizuoti `markAsUnavailable()` ir `markAsAvailable()` prieinamumui keisti.
+- [x] **D - Delete:** Realizuoti laiko intervalų šalinimą.
+- [x] Patikrinti, ar pabaigos laikas yra vėlesnis už pradžios laiką.
+- [x] Patikrinti, ar kaina ir maksimalus gyvūnų skaičius yra teigiami.
+- [x] Neleisti sumažinti maksimalaus gyvūnų skaičiaus žemiau jau atliktų rezervacijų skaičiaus.
 
 ### Reservation (Rezervacija)
 
-- [ ] **C - Create:** Realizuoti konstruktorius rezervacijai sukurti.
-- [ ] **R - Read:** Realizuoti get metodus rezervacijos informacijai gauti.
-- [ ] **U - Update:** Realizuoti `cancel()`, `confirm()`, `reject()`, `start()` ir `complete()` rezervacijos būsenai keisti.
-- [ ] **U - Update:** Realizuoti rezervacijos informacijos atnaujinimą, kai tai leidžiama.
-- [ ] **D - Delete:** Realizuoti rezervacijos atšaukimą arba šalinimą pagal verslo taisykles.
-- [ ] Patikrinti, ar pasirinktas augintinis atitinka paslaugos reikalavimus.
-- [ ] Patikrinti, ar pasirinktas laiko intervalas turi laisvų vietų.
-- [ ] Išsaugoti rezervacijos sukūrimo metu galiojusią kainą `bookedPrice` kintamajame.
-- [ ] Realizuoti leistinų rezervacijos būsenų perėjimų tikrinimą.
+- [x] **C - Create:** Realizuoti konstruktorius rezervacijai sukurti.
+- [x] **R - Read:** Realizuoti get metodus rezervacijos informacijai gauti.
+- [x] **U - Update:** Realizuoti `cancel()`, `confirm()`, `reject()`, `start()` ir `complete()` rezervacijos būsenai keisti.
+- [x] **U - Update:** Realizuoti rezervacijos informacijos atnaujinimą, kai tai leidžiama.
+- [x] **D - Delete:** Realizuoti rezervacijos atšaukimą arba šalinimą pagal verslo taisykles.
+- [x] Patikrinti, ar pasirinktas augintinis atitinka paslaugos reikalavimus.
+- [x] Patikrinti, ar pasirinktas laiko intervalas turi laisvų vietų.
+- [x] Išsaugoti rezervacijos sukūrimo metu galiojusią kainą `bookedPrice` kintamajame.
+- [x] Realizuoti leistinų rezervacijos būsenų perėjimų tikrinimą.
 
 ### ServiceReport (Paslaugos ataskaita)
 
-- [ ] **C - Create:** Realizuoti konstruktorius ataskaitai sukurti.
-- [ ] **R - Read:** Realizuoti get metodus ataskaitos informacijai gauti.
-- [ ] **U - Update:** Realizuoti `startService()` ir `endService()` paslaugos vykdymo laikui registruoti.
-- [ ] **U - Update:** Realizuoti `addIncident()` incidentui užregistruoti.
-- [ ] **U - Update:** Realizuoti `markPetFed()` augintinio maitinimui pažymėti.
-- [ ] **U - Update:** Realizuoti `addDistanceWalked()` nueitam atstumui įrašyti.
-- [ ] **D - Delete:** Realizuoti ataskaitos šalinimą pagal verslo taisykles.
-- [ ] Realizuoti ataskaitos duomenų validaciją.
-- [ ] Užtikrinti, kad ataskaita priklausytų teisingai rezervacijai.
+- [x] **C - Create:** Realizuoti konstruktorius ataskaitai sukurti.
+- [x] **R - Read:** Realizuoti get metodus ataskaitos informacijai gauti.
+- [x] **U - Update:** Realizuoti `startService()` ir `endService()` paslaugos vykdymo laikui registruoti.
+- [x] **U - Update:** Realizuoti `addIncident()` incidentui užregistruoti.
+- [x] **U - Update:** Realizuoti `markPetFed()` augintinio maitinimui pažymėti.
+- [x] **U - Update:** Realizuoti `addDistanceWalked()` nueitam atstumui įrašyti.
+- [x] **D - Delete:** Realizuoti ataskaitos šalinimą pagal verslo taisykles.
+- [x] Realizuoti ataskaitos duomenų validaciją.
+- [x] Užtikrinti, kad ataskaita priklausytų teisingai rezervacijai.
 
 ### ServicePhoto (Paslaugos nuotrauka)
 
-- [ ] **C - Create:** Realizuoti konstruktorius nuotraukai pridėti prie paslaugos ataskaitos.
-- [ ] **R - Read:** Realizuoti get metodus nuotraukos informacijai gauti.
+- [x] **C - Create:** Realizuoti konstruktorius nuotraukai pridėti prie paslaugos ataskaitos.
+- [x] **R - Read:** Realizuoti get metodus nuotraukos informacijai gauti.
 - [ ] **U - Update:** Realizuoti nuotraukos URL ir aprašymo atnaujinimą.
 - [ ] **D - Delete:** Realizuoti nuotraukos pašalinimą iš paslaugos ataskaitos.
-- [ ] Realizuoti failo URL ir įkelto failo informacijos validaciją.
-- [ ] Užtikrinti, kad kiekviena nuotrauka priklausytų teisingai paslaugos ataskaitai.
+- [x] Realizuoti failo URL ir įkelto failo informacijos validaciją.
+- [x] Užtikrinti, kad kiekviena nuotrauka priklausytų teisingai paslaugos ataskaitai.
 
 ### Review (Atsiliepimas)
 
-- [ ] **C - Create:** Realizuoti konstruktorius atsiliepimui sukurti.
-- [ ] **R - Read:** Realizuoti get metodus atsiliepimams gauti.
-- [ ] **U - Update:** Realizuoti `updateReview()` atsiliepimui atnaujinti.
-- [ ] **U - Update:** Realizuoti `deactivate()` atsiliepimui deaktyvuoti.
+- [x] **C - Create:** Realizuoti konstruktorius atsiliepimui sukurti.
+- [x] **R - Read:** Realizuoti get metodus atsiliepimams gauti.
+- [x] **U - Update:** Realizuoti `updateReview()` atsiliepimui atnaujinti.
+- [x] **U - Update:** Realizuoti `deactivate()` atsiliepimui deaktyvuoti.
 - [ ] **D - Delete:** Realizuoti atsiliepimo šalinimą pagal moderavimo taisykles.
-- [ ] Patikrinti, ar įvertinimas yra nuo 1 iki 5.
-- [ ] Leisti rašyti atsiliepimus tik apie užbaigtas rezervacijas.
-- [ ] Užtikrinti, kad kiekvienas rezervacijos dalyvis galėtų pateikti tik vieną atsiliepimą.
-- [ ] Užtikrinti, kad atsiliepimas būtų skirtas arba vartotojui, arba įmonei, bet ne abiem kartu.
+- [x] Patikrinti, ar įvertinimas yra nuo 1 iki 5.
+- [x] Leisti rašyti atsiliepimus tik apie užbaigtas rezervacijas.
+- [x] Užtikrinti, kad kiekvienas rezervacijos dalyvis galėtų pateikti tik vieną atsiliepimą.
+- [x] Užtikrinti, kad atsiliepimas būtų skirtas arba vartotojui, arba įmonei, bet ne abiem kartu.
 
 ### Message (Pranešimas)
 
-- [ ] **C - Create:** Realizuoti konstruktorius pranešimui sukurti.
+- [x] **C - Create:** Realizuoti konstruktorius pranešimui sukurti.
 - [ ] **C - Create:** Realizuoti `send()` pranešimui išsiųsti.
-- [ ] **R - Read:** Realizuoti get metodus pranešimams ir pokalbiams gauti.
-- [ ] **U - Update:** Realizuoti `markAsRead()` pranešimui perskaitytu pažymėti.
-- [ ] **U - Update:** Realizuoti `editContent()` pranešimo turiniui redaguoti.
+- [x] **R - Read:** Realizuoti get metodus pranešimams ir pokalbiams gauti.
+- [x] **U - Update:** Realizuoti `markAsRead()` pranešimui perskaitytu pažymėti.
+- [x] **U - Update:** Realizuoti `editContent()` pranešimo turiniui redaguoti.
 - [ ] **D - Delete:** Realizuoti pranešimų šalinimą pagal pasirinktą šalinimo politiką.
-- [ ] Realizuoti siuntėjo, gavėjo ir pranešimo turinio validaciją.
-- [ ] Registruoti išsiuntimo, perskaitymo ir redagavimo laikus.
-- [ ] Užtikrinti, kad pranešimas būtų susietas su teisinga rezervacija.
+- [x] Realizuoti siuntėjo, gavėjo ir pranešimo turinio validaciją.
+- [x] Registruoti išsiuntimo, perskaitymo ir redagavimo laikus.
+- [x] Užtikrinti, kad pranešimas būtų susietas su teisinga rezervacija.
 
 ### Comment (Komentaras)
 
-- [ ] **C - Create:** Realizuoti konstruktorius komentarui sukurti.
-- [ ] **R - Read:** Realizuoti get metodus komentarams ir atsakymams gauti.
-- [ ] **U - Update:** Realizuoti `editContent()` komentaro turiniui redaguoti.
-- [ ] **D - Delete:** Realizuoti `delete()` loginiam komentaro pašalinimui.
-- [ ] Realizuoti įdėtinius atsakymus naudojant ryšį su pirminiu komentaru.
+- [x] **C - Create:** Realizuoti konstruktorius komentarui sukurti.
+- [x] **R - Read:** Realizuoti get metodus komentarams ir atsakymams gauti.
+- [x] **U - Update:** Realizuoti `editContent()` komentaro turiniui redaguoti.
+- [x] **D - Delete:** Realizuoti `delete()` loginiam komentaro pašalinimui.
+- [x] Realizuoti įdėtinius atsakymus naudojant ryšį su pirminiu komentaru.
 - [ ] Užtikrinti, kad vartotojas galėtų redaguoti tik savo komentarus.
 - [ ] Leisti administratoriams moderuoti ir šalinti netinkamus komentarus.
-- [ ] Užtikrinti, kad komentaras būtų rodomas arba vartotojo, arba įmonės profilyje, bet ne abiejuose kartu.
+- [x] Užtikrinti, kad komentaras būtų rodomas arba vartotojo, arba įmonės profilyje, bet ne abiejuose kartu.
 
 ## Grafinė vartotojo sąsaja
 

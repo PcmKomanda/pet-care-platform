@@ -20,9 +20,17 @@ public class User {
     private LocalDateTime updatedAt;
 
     private final List<Pet> pets = new ArrayList<>();
-    private final List<Message> messages = new ArrayList<>();
-
-
+    private final List<Message> sentMessages = new ArrayList<>();
+    private final List<Message> receivedMessages = new ArrayList<>();
+    private final List<Reservation> reservations = new ArrayList<>();
+    private final List<Reservation> assignedReservations = new ArrayList<>();
+    private final List<Service> performedServices = new ArrayList<>();
+    private final List<Review> writtenReviews = new ArrayList<>();
+    private final List<Review> receivedReviews = new ArrayList<>();
+    private final List<Comment> comments = new ArrayList<>();
+    private final List<Comment> profileComments = new ArrayList<>();
+    private Company managedCompany;
+    private Company employerCompany;
 
     public User(String username, String fullName, String email, String passwordHash, UserRole role) {
         validateUserData(username, fullName, email, passwordHash, role);
@@ -113,8 +121,56 @@ public class User {
         return Collections.unmodifiableList(pets);
     }
 
-    public List<Message> getMessages() {
-        return Collections.unmodifiableList(messages);
+    public List<Message> getSentMessages() {
+        return Collections.unmodifiableList(sentMessages);
+    }
+
+    public List<Message> getReceivedMessages() {
+        return Collections.unmodifiableList(receivedMessages);
+    }
+
+    public List<Reservation> getReservations() {
+        return Collections.unmodifiableList(reservations);
+    }
+
+    public List<Reservation> getAssignedReservations() {
+        return Collections.unmodifiableList(assignedReservations);
+    }
+
+    public List<Service> getPerformedServices() {
+        return Collections.unmodifiableList(performedServices);
+    }
+
+    public List<Review> getWrittenReviews() {
+        return Collections.unmodifiableList(writtenReviews);
+    }
+
+    public List<Review> getReceivedReviews() {
+        return Collections.unmodifiableList(receivedReviews);
+    }
+
+    public double getAverageRating() {
+        return receivedReviews.stream()
+                .filter(review -> Boolean.TRUE.equals(review.getIsActive()))
+                .mapToInt(Review::getRating)
+                .average()
+                .orElse(0.0);
+    }
+
+    public List<Comment> getComments() {
+        return Collections.unmodifiableList(comments);
+    }
+
+    public List<Comment> getProfileComments() {
+        return Collections.unmodifiableList(profileComments);
+    }
+
+    public Company getManagedCompany() {
+        return managedCompany;
+    }
+
+    public Company getEmployerCompany() {
+        return employerCompany;
     }
 
     void addPetReference(Pet pet) {
@@ -125,6 +181,84 @@ public class User {
 
     void removePetReference(Pet pet) {
         pets.remove(pet);
+    }
+
+    void addSentMessageReference(Message message) {
+        if (!sentMessages.contains(message)) {
+            sentMessages.add(message);
+        }
+    }
+
+    void addReceivedMessageReference(Message message) {
+        if (!receivedMessages.contains(message)) {
+            receivedMessages.add(message);
+        }
+    }
+
+    void addReservationReference(Reservation reservation) {
+        if (!reservations.contains(reservation)) {
+            reservations.add(reservation);
+        }
+    }
+
+    void removeReservationReference(Reservation reservation) {
+        reservations.remove(reservation);
+    }
+
+    void addAssignedReservationReference(Reservation reservation) {
+        if (!assignedReservations.contains(reservation)) {
+            assignedReservations.add(reservation);
+        }
+    }
+
+    void removeAssignedReservationReference(Reservation reservation) {
+        assignedReservations.remove(reservation);
+    }
+
+    void addPerformedServiceReference(Service service) {
+        if (!performedServices.contains(service)) {
+            performedServices.add(service);
+        }
+    }
+
+    void removePerformedServiceReference(Service service) {
+        performedServices.remove(service);
+    }
+
+    void addWrittenReviewReference(Review review) {
+        if (!writtenReviews.contains(review)) {
+            writtenReviews.add(review);
+        }
+    }
+
+    void removeWrittenReviewReference(Review review) {
+        writtenReviews.remove(review);
+    }
+
+    void addReceivedReviewReference(Review review) {
+        if (!receivedReviews.contains(review)) {
+            receivedReviews.add(review);
+        }
+    }
+
+    void removeReceivedReviewReference(Review review) {
+        receivedReviews.remove(review);
+    }
+
+    void addCommentReference(Comment comment) {
+        if (!comments.contains(comment)) {
+            comments.add(comment);
+        }
+    }
+
+    void addProfileCommentReference(Comment comment) {
+        if (!profileComments.contains(comment)) {
+            profileComments.add(comment);
+        }
+    }
+
+    void removeProfileCommentReference(Comment comment) {
+        profileComments.remove(comment);
     }
 
     public void updateProfile(String fullName, String email) {
@@ -195,5 +329,70 @@ public class User {
             pet.changeOwner(null);
             this.updatedAt = LocalDateTime.now();
         }
+    }
+
+    void setManagedCompanyReference(Company company) {
+        this.managedCompany = company;
+    }
+
+    public void setManagedCompany(Company company) {
+        if (this.managedCompany == company) {
+            return;
+        }
+
+        if (this.managedCompany != null) {
+            this.managedCompany.setManagerReference(null);
+        }
+
+        this.managedCompany = company;
+
+        if (company != null) {
+            company.setManagerReference(this);
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void setEmployerCompany(Company company) {
+        if (this.employerCompany == company) {
+            return;
+        }
+
+        if (this.employerCompany != null) {
+            this.employerCompany.removeEmployeeReference(this);
+        }
+
+        this.employerCompany = company;
+
+        if (company != null) {
+            company.addEmployeeReference(this);
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void addPerformedService(Service service) {
+        if (service == null) {
+            throw new IllegalArgumentException("Service cannot be null.");
+        }
+
+        if (!performedServices.contains(service)) {
+            performedServices.add(service);
+            service.addPerformerReference(this);
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void removePerformedService(Service service) {
+        if (service == null) {
+            throw new IllegalArgumentException("Service cannot be null.");
+        }
+
+        if (performedServices.remove(service)) {
+            service.removePerformerReference(this);
+        }
+
+        this.updatedAt = LocalDateTime.now();
     }
 }

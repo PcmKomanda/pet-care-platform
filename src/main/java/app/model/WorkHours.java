@@ -4,6 +4,9 @@ import app.enums.DayOfWeek;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class WorkHours {
     private int id;
@@ -13,27 +16,39 @@ public class WorkHours {
     private final LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public WorkHours(DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime) {
+    private Company company;
+    private final List<Break> breaks = new ArrayList<>();
+
+    public WorkHours(DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime, Company company) {
         LocalDateTime now = LocalDateTime.now();
         validateWorkHoursData(dayOfWeek, startTime, endTime);
+        validateCompany(company);
         this.dayOfWeek = dayOfWeek;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.company = company;
         this.createdAt = now;
         this.updatedAt = now;
+        company.addWorkHoursReference(this);
     }
 
-    public WorkHours(int id, DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public WorkHours(int id, DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime, Company company, LocalDateTime createdAt, LocalDateTime updatedAt) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
         validateWorkHoursData(dayOfWeek, startTime, endTime);
+        validateCompany(company);
+        if (createdAt == null || updatedAt == null) {
+            throw new IllegalArgumentException("Timestamps cannot be null.");
+        }
         this.id = id;
         this.dayOfWeek = dayOfWeek;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.company = company;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        company.addWorkHoursReference(this);
     }
 
     private void validateWorkHoursData(DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime) {
@@ -45,6 +60,12 @@ public class WorkHours {
         }
         if (endTime.isBefore(startTime)) {
             throw new IllegalArgumentException("End time cannot be before start time.");
+        }
+    }
+
+    private void validateCompany(Company company) {
+        if (company == null) {
+            throw new IllegalArgumentException("Company cannot be null.");
         }
     }
 
@@ -72,11 +93,66 @@ public class WorkHours {
         return updatedAt;
     }
 
+    public Company getCompany() {
+        return company;
+    }
+
+    public List<Break> getBreaks() {
+        return Collections.unmodifiableList(breaks);
+    }
+
     public void updateDetails(DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime) {
         validateWorkHoursData(dayOfWeek, startTime, endTime);
+        validateBreaksFitWithinHours(startTime, endTime);
         this.dayOfWeek = dayOfWeek;
         this.startTime = startTime;
         this.endTime = endTime;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public boolean isOnBreak(LocalTime time) {
+        if (time == null) {
+            throw new IllegalArgumentException("Time cannot be null.");
+        }
+        return breaks.stream().anyMatch(workBreak -> workBreak.covers(time));
+    }
+
+    public void addBreak(Break workBreak) {
+        if (workBreak == null) {
+            throw new IllegalArgumentException("Break cannot be null.");
+        }
+
+        if (!breaks.contains(workBreak)) {
+            breaks.add(workBreak);
+            workBreak.setWorkHoursReference(this);
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    private void validateBreaksFitWithinHours(LocalTime startTime, LocalTime endTime) {
+        boolean breakOutsideHours = breaks.stream()
+                .anyMatch(workBreak -> workBreak.getStartTime().isBefore(startTime)
+                        || workBreak.getEndTime().isAfter(endTime));
+
+        if (breakOutsideHours) {
+            throw new IllegalStateException(
+                    "Work hours cannot be shortened below an existing break's interval."
+            );
+        }
+    }
+
+    void setCompanyReference(Company company) {
+        this.company = company;
+    }
+
+    void addBreakReference(Break workBreak) {
+        if (!breaks.contains(workBreak)) {
+            breaks.add(workBreak);
+        }
+    }
+
+    void removeBreakReference(Break workBreak) {
+        breaks.remove(workBreak);
     }
 }

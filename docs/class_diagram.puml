@@ -37,6 +37,16 @@ enum ServiceStatus {
   INACTIVE
 }
 
+enum ServiceType {
+  VETERINARY
+  GROOMING
+  WALKING
+  PET_SITTING
+  BOARDING
+  TRAINING
+  OTHER
+}
+
 enum ReservationStatus {
   PENDING
   CONFIRMED
@@ -60,7 +70,7 @@ class User {
   +changePassword()
   +blockAccount()
   +unblockAccount()
-  + changeRole(newRole: UserRole): void
+  +changeRole(newRole: UserRole): void
 }
 
 class Pet {
@@ -83,6 +93,7 @@ class Company {
   -name: String
   -description: String [0..1]
   -address: String
+  -city: String
   -phoneNumber: String
   -email: String
   -createdAt: DateTime
@@ -91,7 +102,9 @@ class Company {
   +addService()
   +deactivateService()
   +getWorkHours(): List<WorkHours>
+  +getVacationPeriods(): List<VacationPeriod>
   +isOpenAt(dateTime: DateTime): Boolean
+  +isOnVacation(date: Date): Boolean
 }
 
 class WorkHours {
@@ -102,12 +115,33 @@ class WorkHours {
   -createdAt: DateTime
   -updatedAt: DateTime
   +updateDetails()
+  +addBreak()
+  +isOnBreak(time: Time): Boolean
+}
+
+class Break {
+  -id: Integer
+  -startTime: Time
+  -endTime: Time
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateDetails()
+}
+
+class VacationPeriod {
+  -id: Integer
+  -startDate: Date
+  -endDate: Date
+  -createdAt: DateTime
+  -updatedAt: DateTime
+  +updateDetails()
 }
 
 class Service {
   -id: Integer
   -name: String
   -description: String [0..1]
+  -type: ServiceType
   -durationMinutes: Integer
   -species: List<PetSpecies>
   -minPetWeight: BigDecimal [0..1]
@@ -213,6 +247,8 @@ Pet "1" -- "0..*" Reservation : is booked for
 User "0..1" -- "0..1" Company : manages
 User "0..*" -- "0..1" Company : works for
 Company "1" *-- "0..*" WorkHours : has
+WorkHours "1" *-- "0..*" Break : has
+Company "1" *-- "0..*" VacationPeriod : has
 
 Company "1" *-- "0..*" Service : offers
 User "0..*" -- "0..*" Service : can perform

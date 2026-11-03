@@ -1,7 +1,12 @@
 package app.model;
 
+import app.enums.ReservationStatus;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ServiceReport {
     private int id;
@@ -15,9 +20,13 @@ public class ServiceReport {
     private final LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public ServiceReport(LocalDateTime actualStartTime, LocalDateTime actualEndTime, String activityDescription, BigDecimal distanceWalked, Boolean isPetFed, String incidentReport, String petBehaviorNotes) {
+    private Reservation reservation;
+    private final List<ServicePhoto> photos = new ArrayList<>();
+
+    public ServiceReport(LocalDateTime actualStartTime, LocalDateTime actualEndTime, String activityDescription, BigDecimal distanceWalked, Boolean isPetFed, String incidentReport, String petBehaviorNotes, Reservation reservation) {
         LocalDateTime now = LocalDateTime.now();
         validateServiceReportData(actualStartTime, actualEndTime, now, now);
+        validateReservation(reservation);
         this.actualStartTime = actualStartTime;
         this.actualEndTime = actualEndTime;
         this.activityDescription = activityDescription;
@@ -25,15 +34,18 @@ public class ServiceReport {
         this.isPetFed = isPetFed;
         this.incidentReport = incidentReport;
         this.petBehaviorNotes = petBehaviorNotes;
+        this.reservation = reservation;
         this.createdAt = now;
         this.updatedAt = now;
+        reservation.setServiceReportReference(this);
     }
 
-    public ServiceReport(int id, LocalDateTime actualStartTime, LocalDateTime actualEndTime, String activityDescription, BigDecimal distanceWalked, Boolean isPetFed, String incidentReport, String petBehaviorNotes, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public ServiceReport(int id, LocalDateTime actualStartTime, LocalDateTime actualEndTime, String activityDescription, BigDecimal distanceWalked, Boolean isPetFed, String incidentReport, String petBehaviorNotes, LocalDateTime createdAt, LocalDateTime updatedAt, Reservation reservation) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
         validateServiceReportData(actualStartTime, actualEndTime, createdAt, updatedAt);
+        validateReservation(reservation);
         this.id = id;
         this.actualStartTime = actualStartTime;
         this.actualEndTime = actualEndTime;
@@ -42,8 +54,10 @@ public class ServiceReport {
         this.isPetFed = isPetFed;
         this.incidentReport = incidentReport;
         this.petBehaviorNotes = petBehaviorNotes;
+        this.reservation = reservation;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        reservation.setServiceReportReference(this);
     }
 
     private void validateServiceReportData(LocalDateTime actualStartTime, LocalDateTime actualEndTime, LocalDateTime createdAt, LocalDateTime updatedAt) {
@@ -58,6 +72,12 @@ public class ServiceReport {
         }
         if (updatedAt.isBefore(createdAt)) {
             throw new IllegalArgumentException("Updated date cannot be before created date.");
+        }
+    }
+
+    private void validateReservation(Reservation reservation) {
+        if (reservation == null) {
+            throw new IllegalArgumentException("Reservation cannot be null.");
         }
     }
 
@@ -99,6 +119,24 @@ public class ServiceReport {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Reservation getReservation() {
+        return reservation;
+    }
+
+    public List<ServicePhoto> getPhotos() {
+        return Collections.unmodifiableList(photos);
+    }
+
+    public void addPhoto(ServicePhoto photo) {
+        if (photo == null) {
+            throw new IllegalArgumentException("Photo cannot be null.");
+        }
+
+        addPhotoReference(photo);
+
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void startService() {
@@ -159,5 +197,35 @@ public class ServiceReport {
         }
         this.activityDescription = description;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        if (reservation == null) {
+            return;
+        }
+
+        if (reservation.getStatus() == ReservationStatus.COMPLETED) {
+            throw new IllegalStateException(
+                    "A service report of a completed reservation cannot be deleted."
+            );
+        }
+
+        for (ServicePhoto photo : photos) {
+            photo.setServiceReportReference(null);
+        }
+        photos.clear();
+
+        reservation.removeServiceReportReference(this);
+        reservation = null;
+    }
+
+    void setReservationReference(Reservation reservation) {
+        this.reservation = reservation;
+    }
+
+    void addPhotoReference(ServicePhoto photo) {
+        if (!photos.contains(photo)) {
+            photos.add(photo);
+        }
     }
 }
