@@ -60,26 +60,28 @@ class User {
   +changePassword()
   +blockAccount()
   +unblockAccount()
+  + changeRole(newRole: UserRole): void
 }
 
 class Pet {
   -id: Integer
   -name: String
-  -description: String
+  -description: String [0..1]
   -species: PetSpecies
-  -breed: String
+  -breed: String [0..1]
   -birthDate: Date
   -weight: BigDecimal
   -createdAt: DateTime
   -updatedAt: DateTime
   +updateDetails()
   +calculateAge(): Integer
+  +changeOwner(owner: User)
 }
 
 class Company {
   -id: Integer
   -name: String
-  -description: String
+  -description: String [0..1]
   -address: String
   -phoneNumber: String
   -email: String
@@ -105,7 +107,7 @@ class WorkHours {
 class Service {
   -id: Integer
   -name: String
-  -description: String
+  -description: String [0..1]
   -durationMinutes: Integer
   -species: List<PetSpecies>
   -minPetWeight: BigDecimal [0..1]
@@ -116,6 +118,7 @@ class Service {
   +updateDetails()
   +changeStatus()
   +addTimeSlot()
+  +removeTimeSlot()
   +checkAvailability(dateTime: DateTime): Boolean
 }
 
@@ -151,26 +154,26 @@ class ServiceReport {
   -id: Integer
   -actualStartTime: DateTime
   -actualEndTime: DateTime
-  -activityDescription: String
+  -activityDescription: String [0..1]
   -distanceWalked: BigDecimal [0..1]
   -isPetFed: Boolean [0..1]
-  -incidentDescription: String [0..1]
-  -petBehaviorDescription: String [0..1]
-  -clientBehaviorDescription: String [0..1]
+  -incidentReport: String [0..1]
+  -petBehaviorNotes: String [0..1]
   -createdAt: DateTime
   -updatedAt: DateTime
   +startService()
   +endService()
-  +addIncident(description: String)
+  +addIncident(incidentReport: String)
   +markPetFed()
   +addDistanceWalked(distance: BigDecimal)
+  +addPetBehaviorNotes(notes: String)
 }
 
 class ServicePhoto {
   -id: Integer
   -fileUrl: String
   -uploadedAt: DateTime
-  -description: String
+  -description: String [0..1]
 }
 
 class Review {
@@ -190,7 +193,6 @@ class Message {
   -sentAt: DateTime
   -readAt: DateTime
   -editedAt: DateTime
-  +send()
   +markAsRead()
   +editContent()
 }
@@ -205,13 +207,12 @@ class Comment {
   +delete()
 }
 
-User "1" o-- "0..*" Pet : owns
+User "0..1" o-- "0..*" Pet : owns
 Pet "1" -- "0..*" Reservation : is booked for
 
-User "1" -- "1" Company : manages
+User "0..1" -- "0..1" Company : manages
 User "0..*" -- "0..1" Company : works for
-Company "0..1" -- "0..*" WorkHours : has
-User "0..1" -- "0..*" WorkHours : has
+Company "1" *-- "0..*" WorkHours : has
 
 Company "1" *-- "0..*" Service : offers
 User "0..*" -- "0..*" Service : can perform
@@ -235,5 +236,5 @@ User "1" -- "0..*" Message : receives
 User "1" -- "0..*" Comment : writes
 Comment "0..*" -- "0..1" User : appears on profile
 Comment "0..*" -- "0..1" Company : appears on profile
-Comment "1" -- "0..*" Comment : has replies
+Comment "0..1" *-- "0..*" Comment : has replies
 @enduml
