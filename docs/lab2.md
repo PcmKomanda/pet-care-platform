@@ -4,10 +4,10 @@
 
 - [ ] Turima GUI
 - [ ] Kiekvienai sukurtai klasei realizuoti backend CRUD funkcijas:
-  - [ ] **C - Create**: naujo objekto kūrimas / sudedamojo objekto pridėjimas
-  - [ ] **R - Read**: duomenų apie objektą gavimas
-  - [ ] **U - Update**: objekto duomenų atnaujinimas
-  - [ ] **D - Delete**: objekto šalinimas (ne objekto naikinimas, o jį sudarančių kitų objektų šalinimas)
+    - [ ] **C - Create**: naujo objekto kūrimas / sudedamojo objekto pridėjimas
+    - [ ] **R - Read**: duomenų apie objektą gavimas
+    - [ ] **U - Update**: objekto duomenų atnaujinimas
+    - [ ] **D - Delete**: objekto šalinimas (ne objekto naikinimas, o jį sudarančių kitų objektų šalinimas)
 - [ ] Vartotojui leista valdyti (vykdyti CRUD) su **visais** sistemos objektais
 
 ## Grafinės sąsajos papildymas duomenų bazės logika
