@@ -7,6 +7,7 @@ import app.repository.CompanyRepository;
 import app.repository.UserRepository;
 import app.util.SceneManager;
 import app.util.Session;
+import app.util.Tables;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -15,8 +16,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 
@@ -45,15 +44,9 @@ public class MyCompanyController {
 
         employeesTable.setItems(employees);
 
-        employeesTable.getSelectionModel().selectedItemProperty().addListener((obs, old, user) ->
-                employeeCommentsButton.setDisable(user == null));
+        Tables.bindSelection(employeesTable, employeeCommentsButton);
 
-        User current = Session.getCurrentUser();
-        if (current == null) {
-            companyMessageLabel.setText("No user is signed in.");
-            companyCommentsButton.setDisable(true);
-            return;
-        }
+        User current = Session.requireUser();
         company = resolveCompany(current);
         if (company == null) {
             companyMessageLabel.setText("You are not part of any company.");
@@ -77,23 +70,15 @@ public class MyCompanyController {
     @FXML protected void onCompanyCommentsClick() throws IOException {
         if (company == null) return;
 
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        ProfileCommentsController view = SceneManager.switchScene(stage,
-                "common/profile-comments.fxml", "Company comments");
-        view.setCompany(company);
-        stage.showAndWait();
+        SceneManager.showModal("common/profile-comments.fxml", "Company comments",
+                (ProfileCommentsController view) -> view.setCompany(company));
     }
 
     @FXML protected void onEmployeeCommentsClick() throws IOException {
         User selected = employeesTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        ProfileCommentsController view = SceneManager.switchScene(stage,
-                "common/profile-comments.fxml", "Employee comments");
-        view.setProfileOwner(selected);
-        stage.showAndWait();
+        SceneManager.showModal("common/profile-comments.fxml", "Employee comments",
+                (ProfileCommentsController view) -> view.setProfileOwner(selected));
     }
 }

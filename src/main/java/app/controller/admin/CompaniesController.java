@@ -4,21 +4,19 @@ import app.controller.admin.forms.CompanyFormController;
 import app.model.Company;
 import app.model.User;
 import app.repository.CompanyRepository;
+import app.util.Alerts;
 import app.util.SceneManager;
-import app.util.TableSearch;
+import app.util.TableFilters;
+import app.util.Tables;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -54,12 +52,9 @@ public class CompaniesController {
                 cell.getValue().getManager() == null ? "" : cell.getValue().getManager().getFullName()));
         createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
 
-        companiesTable.getSelectionModel().selectedItemProperty().addListener((obs, old, company) -> {
-            editButton.setDisable(company == null);
-            deleteButton.setDisable(company == null);
-        });
+        Tables.bindSelection(companiesTable, editButton, deleteButton);
 
-        TableSearch.bind(searchField, companiesTable, companies, CompaniesController::searchText);
+        TableFilters.install(searchField, companiesTable, companies, CompaniesController::searchText);
 
         reloadCompanies();
     }
@@ -94,10 +89,8 @@ public class CompaniesController {
         Company selected = companiesTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setHeaderText("Delete company");
-        confirmation.setContentText("Delete company \"" + selected.getName() + "\"? This cannot be undone.");
-        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        if (!Alerts.confirm("Delete company", "Delete company \"" + selected.getName()
+                + "\"? This cannot be undone.")) {
             return;
         }
 
@@ -105,23 +98,19 @@ public class CompaniesController {
             companyRepository.delete(selected);
             reloadCompanies();
         } catch (RuntimeException e) {
-            Alert error = new Alert(Alert.AlertType.ERROR);
-            error.setHeaderText("Company was not deleted");
-            error.setContentText("The company still has linked records (services, employees, "
-                    + "reviews or comments) that must be removed first.");
-            error.showAndWait();
+            Alerts.error("Company was not deleted", "The company still has linked records "
+                    + "(services, employees, reviews or comments) that must be removed first.");
         }
     }
 
     private void openCompanyForm(Company editTarget) throws IOException {
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        CompanyFormController form = SceneManager.switchScene(stage, "admin/forms/company.fxml",
-                editTarget == null ? "Add company" : "Edit company");
-        if (editTarget != null) {
-            form.setEditTarget(editTarget);
-        }
-        form.setOnSaved(this::reloadCompanies);
-        stage.showAndWait();
+        SceneManager.showModal("admin/forms/company.fxml",
+                editTarget == null ? "Add company" : "Edit company",
+                (CompanyFormController form) -> {
+                    if (editTarget != null) {
+                        form.setEditTarget(editTarget);
+                    }
+                    form.setOnSaved(this::reloadCompanies);
+                });
     }
 }

@@ -1,5 +1,6 @@
 package app.controller.petowner.forms;
 
+import app.controller.common.FormController;
 import app.model.Company;
 import app.model.Reservation;
 import app.model.Review;
@@ -7,18 +8,17 @@ import app.model.User;
 import app.repository.CompanyRepository;
 import app.repository.ReviewRepository;
 import app.repository.UserRepository;
+import app.util.Alerts;
 import app.util.Session;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 
 import java.time.format.DateTimeFormatter;
 
-public class ReviewFormController {
+public class ReviewFormController extends FormController {
 
     private static final String COMPANY_TARGET = "Company";
     private static final String CARETAKER_TARGET = "Caretaker";
@@ -79,7 +79,7 @@ public class ReviewFormController {
     }
 
     @FXML protected void onSaveClick(ActionEvent event) {
-        try {
+        save(event, () -> {
             Integer rating = ratingField.getSelectionModel().getSelectedItem();
             String comment = commentField.getText() == null ? "" : commentField.getText().trim();
             if (rating == null) {
@@ -92,12 +92,7 @@ public class ReviewFormController {
             if (existingReview != null) {
                 existingReview.updateReview(rating, comment);
                 reviewRepository.update(existingReview);
-
-                Alert updated = new Alert(Alert.AlertType.INFORMATION);
-                updated.setHeaderText("Review updated");
-                updated.setContentText("Your review was updated.");
-                updated.showAndWait();
-                close(event);
+                Alerts.information("Review updated", "Your review was updated.");
                 return;
             }
 
@@ -105,7 +100,7 @@ public class ReviewFormController {
                     && targetField.getSelectionModel().getSelectedItem().startsWith(CARETAKER_TARGET);
 
             User author = userRepository.findByIdWithWrittenReviews(
-                    Session.getCurrentUser().getId());
+                    Session.requireUser().getId());
             User reviewedUser = null;
             Company reviewedCompany = null;
             if (reviewCaretaker) {
@@ -120,24 +115,7 @@ public class ReviewFormController {
                     reviewedUser, reviewedCompany);
             reviewRepository.save(review);
 
-            Alert info = new Alert(Alert.AlertType.INFORMATION);
-            info.setHeaderText("Review submitted");
-            info.setContentText("Thank you! Your review was saved.");
-            info.showAndWait();
-            close(event);
-        } catch (RuntimeException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText("Review was not saved");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
-    }
-
-    @FXML protected void onCancelClick(ActionEvent event) {
-        close(event);
-    }
-
-    private void close(ActionEvent event) {
-        ((Node) event.getSource()).getScene().getWindow().hide();
+            Alerts.information("Review submitted", "Thank you! Your review was saved.");
+        }, "Review was not saved");
     }
 }

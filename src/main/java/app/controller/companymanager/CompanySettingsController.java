@@ -2,17 +2,15 @@ package app.controller.companymanager;
 
 import app.controller.common.ProfileCommentsController;
 import app.model.Company;
-import app.model.User;
 import app.repository.CompanyRepository;
 import app.util.SceneManager;
+import app.util.InlineMessage;
 import app.util.Session;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 
@@ -48,8 +46,7 @@ public class CompanySettingsController {
 
     @FXML
     public void initialize() {
-        User user = Session.getCurrentUser();
-        company = user == null ? null : companyRepository.findByManager(user);
+        company = companyRepository.findByManager(Session.requireUser());
         if (company == null) {
             companyMessageLabel.setText("You do not manage a company.");
             saveButton.setDisable(true);
@@ -68,12 +65,8 @@ public class CompanySettingsController {
         if (company == null) {
             return;
         }
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        ProfileCommentsController view = SceneManager.switchScene(stage,
-                "common/profile-comments.fxml", "Company comments");
-        view.setCompany(company);
-        stage.showAndWait();
+        SceneManager.showModal("common/profile-comments.fxml", "Company comments",
+                (ProfileCommentsController view) -> view.setCompany(company));
     }
 
     @FXML
@@ -91,17 +84,12 @@ public class CompanySettingsController {
                     emailField.getText()
             );
             companyRepository.update(company);
-            showSaveMessage("Company saved.", false);
+            InlineMessage.show(saveMessageLabel, "Company saved.", false);
             if (onSaved != null) {
                 onSaved.run();
             }
         } catch (IllegalArgumentException e) {
-            showSaveMessage(e.getMessage(), true);
+            InlineMessage.show(saveMessageLabel, e.getMessage(), true);
         }
-    }
-
-    private void showSaveMessage(String text, boolean error) {
-        saveMessageLabel.setStyle(error ? "-fx-text-fill: red;" : "-fx-text-fill: green;");
-        saveMessageLabel.setText(text);
     }
 }

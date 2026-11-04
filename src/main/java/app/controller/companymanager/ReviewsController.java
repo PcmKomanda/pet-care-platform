@@ -5,11 +5,12 @@ import app.model.Review;
 import app.model.User;
 import app.repository.CompanyRepository;
 import app.repository.ReviewRepository;
+import app.util.Converters;
 import app.util.Session;
+import app.util.TableFilters;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
@@ -18,13 +19,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ReviewsController {
-
-    private static final String ALL = "All";
-    private static final DateTimeFormatter DATE_TIME_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @FXML private TableView<Review> reviewsTable;
     @FXML private TableColumn<Review, Integer> idColumn;
@@ -40,71 +38,46 @@ public class ReviewsController {
     @FXML private ComboBox<String> activeFilter;
 
     private final ReviewRepository reviewRepository = new ReviewRepository();
+    private final CompanyRepository companyRepository = new CompanyRepository();
     private final ObservableList<Review> reviews = FXCollections.observableArrayList();
-    private final FilteredList<Review> visibleReviews = new FilteredList<>(reviews, review -> true);
 
     @FXML public void initialize() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         authorColumn.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getAuthor().getFullName()));
         ratingColumn.setCellValueFactory(new PropertyValueFactory<>("rating"));
-        targetColumn.setCellValueFactory(cell -> {
-            Review review = cell.getValue();
-            User reviewedUser = review.getReviewedUser();
-            String target = reviewedUser != null
-                    ? "Employee: " + reviewedUser.getFullName()
-                    : "Company: " + review.getReviewedCompany().getName();
-            return new SimpleStringProperty(target);
-        });
-        reservationColumn.setCellValueFactory(cell -> {
-            Review review = cell.getValue();
-            return new SimpleStringProperty(
-                    review.getReservation().getServiceTimeSlot().getService().getName()
-                            + " (" + DATE_TIME_FORMAT.format(
-                            review.getReservation().getServiceTimeSlot().getStartDateTime())
-                            + ")");
-        });
+        targetColumn.setCellValueFactory(cell -> new SimpleStringProperty(targetText(cell.getValue())));
+        reservationColumn.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getReservation().getServiceTimeSlot().getService().getName()
+                        + " (" + Converters.DATE_TIME_FORMAT.format(
+                        cell.getValue().getReservation().getServiceTimeSlot().getStartDateTime())
+                        + ")"));
         commentColumn.setCellValueFactory(new PropertyValueFactory<>("comment"));
         activeColumn.setCellValueFactory(new PropertyValueFactory<>("isActive"));
         createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
 
-        reviewsTable.setItems(visibleReviews);
-        setupFilters();
-
-        User user = Session.getCurrentUser();
-        if (user != null) {
-            Company company = new CompanyRepository().findByManager(user);
-            if (company != null) {
-                reviews.setAll(reviewRepository.findByCompanyWithDetails(company));
-            }
-        }
-    }
-
-    private void setupFilters() {
-        ratingFilter.getItems().add(ALL);
+        List<String> ratingOptions = new ArrayList<>();
+        ratingOptions.add(TableFilters.ALL);
         for (int rating = 1; rating <= 5; rating++) {
-            ratingFilter.getItems().add(String.valueOf(rating));
+            ratingOptions.add(String.valueOf(rating));
         }
-        ratingFilter.getSelectionModel().selectFirst();
+        TableFilters.install(searchField, reviewsTable, reviews, ReviewsController::searchText)
+                .addFilter(ratingFilter, ratingOptions, Integer::valueOf,
+                        (review, rating) -> review.getRating() == rating)
+                .addBooleanFilter(activeFilter,
+                        (review, active) -> review.getIsActive().equals(active));
 
-        activeFilter.getItems().addAll(ALL, "true", "false");
-        activeFilter.getSelectionModel().selectFirst();
-
-        searchField.textProperty().addListener((obs, old, query) -> updateFilter());
-        ratingFilter.valueProperty().addListener((obs, old, value) -> updateFilter());
-        activeFilter.valueProperty().addListener((obs, old, value) -> updateFilter());
+        Company company = companyRepository.findByManager(Session.requireUser());
+        if (company != null) {
+            reviews.setAll(reviewRepository.findByCompanyWithDetails(company));
+        }
     }
 
-    private void updateFilter() {
-        String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        Integer rating = ALL.equals(ratingFilter.getValue())
-                ? null : Integer.valueOf(ratingFilter.getValue());
-        Boolean active = ALL.equals(activeFilter.getValue())
-                ? null : Boolean.valueOf(activeFilter.getValue());
-        visibleReviews.setPredicate(review ->
-                (query.isEmpty() || searchText(review).contains(query))
-                        && (rating == null || review.getRating() == rating)
-                        && (active == null || review.getIsActive().equals(active)));
+    private static String targetText(Review review) {
+        User reviewedUser = review.getReviewedUser();
+        return reviewedUser != null
+                ? "Employee: " + reviewedUser.getFullName()
+                : "Company: " + review.getReviewedCompany().getName();
     }
 
     private static String searchText(Review review) {
@@ -116,6 +89,6 @@ public class ReviewsController {
                         : review.getReviewedCompany().getName(),
                 review.getReservation().getServiceTimeSlot().getService().getName(),
                 review.getComment(),
-                String.valueOf(review.getIsActive())).toLowerCase();
+                String.valueOf(review.getIsActive()));
     }
 }

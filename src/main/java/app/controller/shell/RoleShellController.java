@@ -1,7 +1,6 @@
 package app.controller.shell;
 
 import app.controller.SettingsController;
-import app.model.User;
 import app.util.SceneManager;
 import app.util.Session;
 import javafx.fxml.FXML;
@@ -44,9 +43,8 @@ public abstract class RoleShellController {
     }
 
     private void refreshSignedInLabel() {
-        User user = Session.getCurrentUser();
-        if (user != null && signedInLabel != null) {
-            signedInLabel.setText("Signed in as: " + user.getFullName());
+        if (signedInLabel != null) {
+            signedInLabel.setText("Signed in as: " + Session.requireUser().getFullName());
         }
     }
 

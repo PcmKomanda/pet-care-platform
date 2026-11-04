@@ -1,19 +1,19 @@
 package app.controller.companymanager.forms;
 
+import app.controller.common.FormController;
 import app.model.Reservation;
 import app.model.User;
 import app.repository.ReservationRepository;
+import app.util.Converters;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.util.StringConverter;
 
 import java.util.List;
 
-public class CaretakerAssignmentFormController {
+public class CaretakerAssignmentFormController extends FormController {
 
     @FXML private Label formTitleLabel;
     @FXML private ComboBox<User> caretakerField;
@@ -21,27 +21,14 @@ public class CaretakerAssignmentFormController {
     private final ReservationRepository reservationRepository = new ReservationRepository();
 
     private Reservation reservation;
-    private Runnable onSaved;
 
     public void setEmployees(List<User> employees) {
-        caretakerField.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(User user) {
-                return user == null ? "(none)" : user.getFullName();
-            }
-
-            @Override
-            public User fromString(String text) {
-                return null;
-            }
-        });
+        StringConverter<User> converter = Converters.display(
+                user -> user == null ? "(none)" : user.getFullName());
+        caretakerField.setConverter(converter);
         caretakerField.getItems().add(null);
         caretakerField.getItems().addAll(employees);
         caretakerField.getSelectionModel().selectFirst();
-    }
-
-    public void setOnSaved(Runnable onSaved) {
-        this.onSaved = onSaved;
     }
 
     public void setReservation(Reservation reservation) {
@@ -59,27 +46,9 @@ public class CaretakerAssignmentFormController {
     }
 
     @FXML protected void onSaveClick(ActionEvent event) {
-        try {
+        save(event, () -> {
             reservation.assignCaretaker(caretakerField.getSelectionModel().getSelectedItem());
             reservationRepository.update(reservation);
-
-            if (onSaved != null) {
-                onSaved.run();
-            }
-            close(event);
-        } catch (RuntimeException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText("Caretaker was not assigned");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
-    }
-
-    @FXML protected void onCancelClick(ActionEvent event) {
-        close(event);
-    }
-
-    private void close(ActionEvent event) {
-        ((Node) event.getSource()).getScene().getWindow().hide();
+        }, "Caretaker was not assigned");
     }
 }

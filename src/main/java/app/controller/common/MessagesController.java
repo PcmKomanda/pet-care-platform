@@ -10,14 +10,14 @@ import app.repository.CompanyRepository;
 import app.repository.MessageRepository;
 import app.repository.ReservationRepository;
 import app.repository.UserRepository;
+import app.util.Alerts;
+import app.util.Converters;
 import app.util.Session;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListCell;
@@ -26,8 +26,6 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.TextField;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -37,10 +35,6 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 public class MessagesController {
-
-    private static final DateTimeFormatter DATE_TIME_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private static final int PREVIEW_LENGTH = 40;
 
     private static final String STATUS_NOT_COMPLETED = "Not completed";
     private static final String STATUS_COMPLETED = "Completed";
@@ -70,10 +64,7 @@ public class MessagesController {
 
     @FXML
     public void initialize() {
-        currentUser = Session.getCurrentUser();
-        if (currentUser == null) {
-            return;
-        }
+        currentUser = Session.requireUser();
 
         conversationsList.setItems(visibleConversations);
         conversationsList.setCellFactory(list -> new ListCell<>() {
@@ -97,7 +88,7 @@ public class MessagesController {
                 } else {
                     String senderName = isMe(message.getSender())
                             ? "You" : message.getSender().getFullName();
-                    String text = "[" + DATE_TIME_FORMAT.format(message.getSentAt()) + "] "
+                    String text = "[" + Converters.DATE_TIME_FORMAT.format(message.getSentAt()) + "] "
                             + senderName + ": " + message.getContent();
                     if (message.getEditedAt() != null) {
                         text += " (edited)";
@@ -186,18 +177,16 @@ public class MessagesController {
         for (Reservation reservation : reservations) {
             for (User participant : collectParticipants(reservation)) {
                 byKey.computeIfAbsent(conversationKey(reservation, participant),
-                        key -> new Conversation(reservation, participant));
+                        key -> new Conversation(reservation, participant, currentUser));
             }
         }
         for (Message message : myMessages) {
             User other = isMe(message.getSender()) ? message.getReceiver() : message.getSender();
             byKey.computeIfAbsent(conversationKey(message.getReservation(), other),
-                    key -> new Conversation(message.getReservation(), other))
+                    key -> new Conversation(message.getReservation(), other, currentUser))
                     .add(message);
         }
         List<Conversation> result = new ArrayList<>(byKey.values());
-        // Conversations with unread messages always sort to the top, so they stay
-        // visible even when their reservation is filtered out by status.
         result.sort(Comparator.comparing(Conversation::isUnread, Comparator.reverseOrder())
                 .thenComparing(Conversation::getLastActivity,
                         Comparator.nullsLast(Comparator.reverseOrder())));
@@ -268,16 +257,11 @@ public class MessagesController {
     }
 
     private void markIncomingAsRead(Conversation conversation) {
-        boolean anyMarked = false;
         for (Message message : conversation.getMessages()) {
             if (isMe(message.getReceiver()) && message.getReadAt() == null) {
                 message.markAsRead();
                 messageRepository.update(message);
-                anyMarked = true;
             }
-        }
-        if (anyMarked) {
-            conversation.refreshUnreadCount(currentUser);
         }
     }
 
@@ -296,10 +280,10 @@ public class MessagesController {
         }
         String content = newMessageArea.getText() == null ? "" : newMessageArea.getText().trim();
         if (content.isEmpty()) {
-            showError("Message cannot be empty.");
+            Alerts.error("Message was not saved", "Message cannot be empty.");
             return;
         }
-        try {
+        Alerts.guarded("Message was not saved", () -> {
             User sender = userRepository.findByIdWithMessages(currentUser.getId());
             User receiver = userRepository.findByIdWithMessages(conversation.getOther().getId());
             Reservation reservation =
@@ -309,9 +293,7 @@ public class MessagesController {
 
             newMessageArea.clear();
             refreshKeepingSelection();
-        } catch (RuntimeException e) {
-            showError(e.getMessage());
-        }
+        });
     }
 
     @FXML
@@ -327,13 +309,11 @@ public class MessagesController {
         if (result.isEmpty()) {
             return;
         }
-        try {
+        Alerts.guarded("Message was not saved", () -> {
             selected.editContent(result.get().trim());
             messageRepository.update(selected);
             refreshKeepingSelection();
-        } catch (RuntimeException e) {
-            showError(e.getMessage());
-        }
+        });
     }
 
     @FXML
@@ -342,18 +322,13 @@ public class MessagesController {
         if (selected == null || !isMe(selected.getSender())) {
             return;
         }
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                "Delete this message? This cannot be undone.", ButtonType.OK, ButtonType.CANCEL);
-        confirmation.setHeaderText("Delete message");
-        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        if (!Alerts.confirm("Delete message", "Delete this message? This cannot be undone.")) {
             return;
         }
-        try {
+        Alerts.guarded("Message was not saved", () -> {
             messageRepository.delete(selected);
             refreshKeepingSelection();
-        } catch (RuntimeException e) {
-            showError(e.getMessage());
-        }
+        });
     }
 
     private boolean isUnreadForMe(Message message) {
@@ -362,91 +337,5 @@ public class MessagesController {
 
     private boolean isMe(User user) {
         return user != null && user.getId() == currentUser.getId();
-    }
-
-    private void showError(String message) {
-        Alert error = new Alert(Alert.AlertType.ERROR);
-        error.setHeaderText("Message was not saved");
-        error.setContentText(message);
-        error.showAndWait();
-    }
-
-    private final class Conversation {
-
-        private final Reservation reservation;
-        private final User other;
-        private final List<Message> messages = new ArrayList<>();
-        private int unreadCount;
-
-        private Conversation(Reservation reservation, User other) {
-            this.reservation = reservation;
-            this.other = other;
-            this.unreadCount = 0;
-        }
-
-        private void add(Message message) {
-            messages.add(message);
-            if (isMe(message.getReceiver()) && message.getReadAt() == null) {
-                unreadCount++;
-            }
-        }
-
-        private void refreshUnreadCount(User user) {
-            unreadCount = (int) messages.stream()
-                    .filter(message -> message.getReceiver().getId() == user.getId()
-                            && message.getReadAt() == null)
-                    .count();
-        }
-
-        private Reservation getReservation() {
-            return reservation;
-        }
-
-        private User getOther() {
-            return other;
-        }
-
-        private List<Message> getMessages() {
-            return messages;
-        }
-
-        private LocalDateTime getLastActivity() {
-            return messages.isEmpty() ? null : messages.get(messages.size() - 1).getSentAt();
-        }
-
-        private boolean isUnread() {
-            return unreadCount > 0;
-        }
-
-        private boolean hasSameParticipantsAs(Conversation otherConversation) {
-            return reservation.getId() == otherConversation.reservation.getId()
-                    && other.getId() == otherConversation.other.getId();
-        }
-
-        private String getDisplayName() {
-            String header = other.getFullName() + " (" + other.getRole() + ") — #"
-                    + reservation.getId() + " "
-                    + reservation.getServiceTimeSlot().getService().getName();
-            String preview;
-            if (messages.isEmpty()) {
-                preview = "No messages yet";
-            } else {
-                Message last = messages.get(messages.size() - 1);
-                String author = isMe(last.getSender()) ? "You" : last.getSender().getFullName();
-                preview = DATE_TIME_FORMAT.format(last.getSentAt()) + " " + author + ": "
-                        + shorten(last.getContent());
-            }
-            if (unreadCount > 0) {
-                preview += "  [" + unreadCount + " unread]";
-            }
-            return header + "\n" + preview;
-        }
-
-        private String shorten(String content) {
-            String singleLine = content.replace("\n", " ");
-            return singleLine.length() <= PREVIEW_LENGTH
-                    ? singleLine
-                    : singleLine.substring(0, PREVIEW_LENGTH) + "...";
-        }
     }
 }

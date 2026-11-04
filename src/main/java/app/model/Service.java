@@ -1,6 +1,7 @@
 package app.model;
 
 import app.enums.PetSpecies;
+import app.enums.ServiceLocation;
 import app.enums.ServiceStatus;
 import app.enums.ServiceType;
 import jakarta.persistence.*;
@@ -22,6 +23,9 @@ public class Service {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ServiceType type;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "location")
+    private ServiceLocation location;
     private int durationMinutes;
     @ElementCollection(targetClass = PetSpecies.class)
     @CollectionTable(name = "service_species", joinColumns = @JoinColumn(name = "service_id"))
@@ -50,13 +54,14 @@ public class Service {
     protected Service() {
     }
 
-    public Service(String name, String description, ServiceType type, int durationMinutes, List<PetSpecies> species, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status, Company company) {
+    public Service(String name, String description, ServiceType type, ServiceLocation location, int durationMinutes, List<PetSpecies> species, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status, Company company) {
         LocalDateTime now = LocalDateTime.now();
-        validateServiceData(name, durationMinutes, minPetWeight, maxPetWeight, status, type);
+        validateServiceData(name, durationMinutes, minPetWeight, maxPetWeight, status, type, location);
         validateCompany(company);
         this.name = name;
         this.description = description;
         this.type = type;
+        this.location = location;
         this.durationMinutes = durationMinutes;
         this.species = species != null ? new ArrayList<>(species) : new ArrayList<>();
         this.minPetWeight = minPetWeight;
@@ -68,17 +73,18 @@ public class Service {
         company.addServiceReference(this);
     }
 
-    public Service(int id, String name, String description, ServiceType type, int durationMinutes, List<PetSpecies> species, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status, Company company, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Service(int id, String name, String description, ServiceType type, ServiceLocation location, int durationMinutes, List<PetSpecies> species, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status, Company company, LocalDateTime createdAt, LocalDateTime updatedAt) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
-        validateServiceData(name, durationMinutes, minPetWeight, maxPetWeight, status, type);
+        validateServiceData(name, durationMinutes, minPetWeight, maxPetWeight, status, type, location);
         validateCompany(company);
         validateTimestamps(createdAt, updatedAt);
         this.id = id;
         this.name = name;
         this.description = description;
         this.type = type;
+        this.location = location;
         this.durationMinutes = durationMinutes;
         this.species = species != null ? new ArrayList<>(species) : new ArrayList<>();
         this.minPetWeight = minPetWeight;
@@ -90,12 +96,15 @@ public class Service {
         company.addServiceReference(this);
     }
 
-    private void validateServiceData(String name, int durationMinutes, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status, ServiceType type) {
+    private void validateServiceData(String name, int durationMinutes, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status, ServiceType type, ServiceLocation location) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Service name cannot be empty.");
         }
         if (type == null) {
             throw new IllegalArgumentException("Service type cannot be null.");
+        }
+        if (location == null) {
+            throw new IllegalArgumentException("Service location cannot be null.");
         }
         if (durationMinutes <= 0) {
             throw new IllegalArgumentException("Duration must be a positive integer.");
@@ -140,6 +149,12 @@ public class Service {
         return type;
     }
 
+    public ServiceLocation getLocation() {
+        // Legacy rows created before the location column existed default
+        // to services performed at the company.
+        return location == null ? ServiceLocation.AT_COMPANY : location;
+    }
+
     public int getDurationMinutes() {
         return durationMinutes;
     }
@@ -180,13 +195,14 @@ public class Service {
         return Collections.unmodifiableList(timeSlots);
     }
 
-    public void updateDetails(String name, String description, ServiceType type, int durationMinutes, List<PetSpecies> species, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status) {
+    public void updateDetails(String name, String description, ServiceType type, ServiceLocation location, int durationMinutes, List<PetSpecies> species, BigDecimal minPetWeight, BigDecimal maxPetWeight, ServiceStatus status) {
         LocalDateTime now = LocalDateTime.now();
-        validateServiceData(name, durationMinutes, minPetWeight, maxPetWeight, status, type);
+        validateServiceData(name, durationMinutes, minPetWeight, maxPetWeight, status, type, location);
         validateTimestamps(this.createdAt, now);
         this.name = name;
         this.description = description;
         this.type = type;
+        this.location = location;
         this.durationMinutes = durationMinutes;
         this.species = species != null ? new ArrayList<>(species) : new ArrayList<>();
         this.minPetWeight = minPetWeight;

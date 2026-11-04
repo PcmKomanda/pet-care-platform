@@ -1,21 +1,21 @@
 package app.controller.admin.forms;
 
+import app.controller.common.FormController;
 import app.enums.UserRole;
 import app.model.Company;
 import app.model.User;
 import app.repository.CompanyRepository;
 import app.repository.UserRepository;
+import app.util.Converters;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
 
-public class CompanyFormController {
+public class CompanyFormController extends FormController {
 
     @FXML private Label formTitleLabel;
     @FXML private TextField nameField;
@@ -29,12 +29,7 @@ public class CompanyFormController {
     private final CompanyRepository companyRepository = new CompanyRepository();
     private final UserRepository userRepository = new UserRepository();
 
-    private Runnable onSaved;
     private Company editTarget;
-
-    public void setOnSaved(Runnable onSaved) {
-        this.onSaved = onSaved;
-    }
 
     public void setEditTarget(Company company) {
         this.editTarget = company;
@@ -65,17 +60,8 @@ public class CompanyFormController {
                 .filter(user -> user.getRole() == UserRole.COMPANY_MANAGER)
                 .toList());
         managerField.getSelectionModel().selectFirst();
-        StringConverter<User> converter = new StringConverter<>() {
-            @Override
-            public String toString(User user) {
-                return user == null ? "(none)" : user.getFullName();
-            }
-
-            @Override
-            public User fromString(String text) {
-                return null;
-            }
-        };
+        StringConverter<User> converter = Converters.display(
+                user -> user == null ? "(none)" : user.getFullName());
         managerField.setConverter(converter);
         managerField.setCellFactory(list -> new ListCell<>() {
             @Override
@@ -87,24 +73,14 @@ public class CompanyFormController {
     }
 
     @FXML protected void onSaveClick(ActionEvent event) {
-        try {
+        save(event, () -> {
             if (editTarget == null) {
                 companyRepository.save(newCompany());
             } else {
                 updateCompany(editTarget);
                 companyRepository.update(editTarget);
             }
-
-            if (onSaved != null) {
-                onSaved.run();
-            }
-            close(event);
-        } catch (RuntimeException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText("Company was not saved");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
+        }, "Company was not saved");
     }
 
     private Company newCompany() {
@@ -141,13 +117,5 @@ public class CompanyFormController {
                 current.setManagedCompany(null);
             }
         }
-    }
-
-    @FXML protected void onCancelClick(ActionEvent event) {
-        close(event);
-    }
-
-    private void close(ActionEvent event) {
-        ((Node) event.getSource()).getScene().getWindow().hide();
     }
 }

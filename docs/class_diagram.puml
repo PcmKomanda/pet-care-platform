@@ -47,6 +47,11 @@ enum ServiceType {
   OTHER
 }
 
+enum ServiceLocation {
+  AT_COMPANY
+  AT_OWNER_HOME
+}
+
 enum ReservationStatus {
   PENDING
   CONFIRMED
@@ -142,6 +147,7 @@ class Service {
   -name: String
   -description: String [0..1]
   -type: ServiceType
+  -location: ServiceLocation
   -durationMinutes: Integer
   -species: List<PetSpecies>
   -minPetWeight: BigDecimal [0..1]

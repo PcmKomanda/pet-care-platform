@@ -5,7 +5,6 @@
              https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
              version="3.2">
 
-    <!-- Default unit: MySQL from Docker (see compose.yaml, started automatically on app launch). -->
     <persistence-unit name="docker">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
@@ -42,9 +41,6 @@
         </properties>
     </persistence-unit>
 
-    <!-- Alternative unit: XAMPP MySQL (start MySQL in the XAMPP control panel first).
-         Select it by setting the environment variable DB_UNIT=xampp
-         or the system property -Ddb.unit=xampp. -->
     <persistence-unit name="xampp">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 

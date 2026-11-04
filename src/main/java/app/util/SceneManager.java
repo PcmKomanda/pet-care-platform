@@ -3,9 +3,11 @@ package app.util;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.function.Consumer;
 
 public final class SceneManager {
 
@@ -32,6 +34,18 @@ public final class SceneManager {
         stage.setTitle(title);
         stage.sizeToScene();
         return loader.getController();
+    }
+
+    public static <T> T showModal(String fxmlFile, String title, Consumer<T> configurator)
+            throws IOException {
+        Stage stage = new Stage();
+        stage.initModality(Modality.APPLICATION_MODAL);
+        T controller = switchScene(stage, fxmlFile, title);
+        if (configurator != null) {
+            configurator.accept(controller);
+        }
+        stage.showAndWait();
+        return controller;
     }
 
     public static Parent loadView(String fxmlFile) throws IOException {

@@ -29,11 +29,14 @@
         <Label text="Type:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
         <ComboBox fx:id="typeField" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
-        <Label text="Duration (min):" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-        <TextField fx:id="durationField" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        <Label text="Location:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <ComboBox fx:id="locationField" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
 
-        <Label text="Species:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-        <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
+        <Label text="Duration (min):" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <TextField fx:id="durationField" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+        <Label text="Species:" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+        <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
             <CheckBox fx:id="dogBox" text="DOG"/>
             <CheckBox fx:id="catBox" text="CAT"/>
             <CheckBox fx:id="birdBox" text="BIRD"/>
@@ -41,18 +44,18 @@
             <CheckBox fx:id="otherBox" text="OTHER"/>
         </HBox>
 
-        <Label text="Min weight (kg):" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
-        <TextField fx:id="minWeightField" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+        <Label text="Min weight (kg):" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+        <TextField fx:id="minWeightField" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
 
-        <Label text="Max weight (kg):" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
-        <TextField fx:id="maxWeightField" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+        <Label text="Max weight (kg):" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+        <TextField fx:id="maxWeightField" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
-        <Label text="Status:" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
-        <ComboBox fx:id="statusField" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+        <Label text="Status:" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+        <ComboBox fx:id="statusField" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
 
-        <Label text="Performers:" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+        <Label text="Performers:" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
         <ListView fx:id="performersField" prefHeight="100.0" GridPane.columnIndex="1"
-                  GridPane.rowIndex="8"/>
+                  GridPane.rowIndex="9"/>
     </GridPane>
     <HBox spacing="8.0" alignment="BOTTOM_RIGHT">
         <Button text="Cancel" onAction="#onCancelClick"/>

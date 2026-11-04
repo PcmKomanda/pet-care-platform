@@ -13,6 +13,13 @@ public class Session {
         return currentUser;
     }
 
+    public static User requireUser() {
+        if (currentUser == null) {
+            throw new IllegalStateException("No user is signed in.");
+        }
+        return currentUser;
+    }
+
     public static void setCurrentUser(User user) {
         currentUser = user;
     }

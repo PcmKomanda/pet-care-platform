@@ -1,12 +1,13 @@
 package app.controller.caretaker.forms;
 
+import app.controller.common.FormController;
 import app.model.Reservation;
 import app.model.ServiceReport;
 import app.repository.ServiceReportRepository;
+import app.util.Converters;
+import app.util.FormParsing;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -14,12 +15,8 @@ import javafx.scene.control.TextField;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
-public class ServiceReportFormController {
-
-    private static final DateTimeFormatter DATE_TIME_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+public class ServiceReportFormController extends FormController {
 
     @FXML private Label formTitleLabel;
     @FXML private TextField actualStartField;
@@ -34,7 +31,6 @@ public class ServiceReportFormController {
 
     private Reservation reservation;
     private ServiceReport existingReport;
-    private Runnable onSaved;
 
     public void setReservation(Reservation reservation) {
         this.reservation = reservation;
@@ -44,8 +40,8 @@ public class ServiceReportFormController {
         this.existingReport = report;
         if (report != null) {
             formTitleLabel.setText("Edit service report");
-            actualStartField.setText(DATE_TIME_FORMAT.format(report.getActualStartTime()));
-            actualEndField.setText(DATE_TIME_FORMAT.format(report.getActualEndTime()));
+            actualStartField.setText(Converters.DATE_TIME_FORMAT.format(report.getActualStartTime()));
+            actualEndField.setText(Converters.DATE_TIME_FORMAT.format(report.getActualEndTime()));
             actualStartField.setDisable(true);
             actualEndField.setDisable(true);
             if (report.getActivityDescription() != null) {
@@ -62,49 +58,36 @@ public class ServiceReportFormController {
                 behaviorField.setText(report.getPetBehaviorNotes());
             }
         } else {
-            actualStartField.setText(DATE_TIME_FORMAT.format(
+            actualStartField.setText(Converters.DATE_TIME_FORMAT.format(
                     reservation.getServiceTimeSlot().getStartDateTime()));
-            actualEndField.setText(DATE_TIME_FORMAT.format(
+            actualEndField.setText(Converters.DATE_TIME_FORMAT.format(
                     reservation.getServiceTimeSlot().getEndDateTime()));
         }
     }
 
-    public void setOnSaved(Runnable onSaved) {
-        this.onSaved = onSaved;
-    }
-
     @FXML protected void onSaveClick(ActionEvent event) {
-        try {
+        save(event, () -> {
             if (existingReport == null) {
                 createReport();
             } else {
                 updateReport();
             }
-
-            if (onSaved != null) {
-                onSaved.run();
-            }
-            close(event);
-        } catch (RuntimeException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText("Service report was not saved");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
+        }, "Service report was not saved");
     }
 
     private void createReport() {
-        LocalDateTime actualStart = parseDateTime(actualStartField.getText(),
+        LocalDateTime actualStart = FormParsing.parseDateTime(actualStartField.getText(),
                 "Actual start must be \"yyyy-MM-dd HH:mm\".");
-        LocalDateTime actualEnd = parseDateTime(actualEndField.getText(),
+        LocalDateTime actualEnd = FormParsing.parseDateTime(actualEndField.getText(),
                 "Actual end must be \"yyyy-MM-dd HH:mm\".");
         String activity = activityField.getText() == null ? null : activityField.getText().trim();
-        BigDecimal distance = parseOptionalBigDecimal(distanceField.getText(),
+        BigDecimal distance = FormParsing.parseOptionalBigDecimal(distanceField.getText(),
                 "Distance walked must be a number.");
 
         ServiceReport report = new ServiceReport(actualStart, actualEnd,
                 activity, distance, petFedField.isSelected(),
-                textOrNull(incidentField), textOrNull(behaviorField), reservation);
+                FormParsing.textOrNull(incidentField), FormParsing.textOrNull(behaviorField),
+                reservation);
         reportRepository.save(report);
     }
 
@@ -113,8 +96,8 @@ public class ServiceReportFormController {
             existingReport.addActivityDescription(activityField.getText().trim());
         }
         if (distanceField.getText() != null && !distanceField.getText().isBlank()) {
-            existingReport.addDistanceWalked(parseOptionalBigDecimal(distanceField.getText(),
-                    "Distance walked must be a number."));
+            existingReport.addDistanceWalked(FormParsing.parseOptionalBigDecimal(
+                    distanceField.getText(), "Distance walked must be a number."));
         }
         if (petFedField.isSelected()) {
             existingReport.markPetFed();
@@ -126,37 +109,5 @@ public class ServiceReportFormController {
             existingReport.addPetBehaviorNotes(behaviorField.getText().trim());
         }
         reportRepository.update(existingReport);
-    }
-
-    private static LocalDateTime parseDateTime(String text, String errorMessage) {
-        try {
-            return LocalDateTime.parse(text.trim(), DATE_TIME_FORMAT);
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException(errorMessage);
-        }
-    }
-
-    private static BigDecimal parseOptionalBigDecimal(String text, String errorMessage) {
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        try {
-            return new BigDecimal(text.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(errorMessage);
-        }
-    }
-
-    private static String textOrNull(TextArea area) {
-        String text = area.getText();
-        return text == null || text.isBlank() ? null : text.trim();
-    }
-
-    @FXML protected void onCancelClick(ActionEvent event) {
-        close(event);
-    }
-
-    private void close(ActionEvent event) {
-        ((Node) event.getSource()).getScene().getWindow().hide();
     }
 }

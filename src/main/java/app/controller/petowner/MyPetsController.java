@@ -3,25 +3,22 @@ package app.controller.petowner;
 import app.controller.petowner.forms.PetFormController;
 import app.enums.PetSpecies;
 import app.model.Pet;
-import app.model.User;
 import app.repository.PetRepository;
+import app.util.Alerts;
 import app.util.SceneManager;
 import app.util.Session;
+import app.util.TableFilters;
+import app.util.Tables;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -29,8 +26,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class MyPetsController {
-
-    private static final String ALL = "All";
 
     @FXML private TableView<Pet> petsTable;
     @FXML private TableColumn<Pet, Integer> idColumn;
@@ -49,7 +44,6 @@ public class MyPetsController {
 
     private final PetRepository petRepository = new PetRepository();
     private final ObservableList<Pet> pets = FXCollections.observableArrayList();
-    private final FilteredList<Pet> visiblePets = new FilteredList<>(pets, pet -> true);
 
     @FXML public void initialize() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -63,22 +57,17 @@ public class MyPetsController {
         createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
         updatedAtColumn.setCellValueFactory(new PropertyValueFactory<>("updatedAt"));
 
-        petsTable.setItems(visiblePets);
-        setupFilters();
+        TableFilters.install(searchField, petsTable, pets, MyPetsController::searchText)
+                .addEnumFilter(speciesFilter, PetSpecies.class,
+                        (pet, species) -> pet.getSpecies() == species);
 
-        petsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, pet) -> {
-            editButton.setDisable(pet == null);
-            deleteButton.setDisable(pet == null);
-        });
+        Tables.bindSelection(petsTable, editButton, deleteButton);
 
         reloadPets();
     }
 
     private void reloadPets() {
-        User user = Session.getCurrentUser();
-        if (user != null) {
-            pets.setAll(petRepository.findByOwner(user));
-        }
+        pets.setAll(petRepository.findByOwner(Session.requireUser()));
     }
 
     @FXML protected void onAddClick() throws IOException {
@@ -92,27 +81,22 @@ public class MyPetsController {
     }
 
     private void openPetForm(Pet editTarget) throws IOException {
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        PetFormController form = SceneManager.switchScene(stage,
-                "pet-owner/forms/pet.fxml",
-                editTarget == null ? "Add pet" : "Edit pet");
-        if (editTarget != null) {
-            form.setEditTarget(petRepository.findById(editTarget.getId()));
-        }
-        form.setOnSaved(this::reloadPets);
-        stage.showAndWait();
+        SceneManager.showModal("pet-owner/forms/pet.fxml",
+                editTarget == null ? "Add pet" : "Edit pet",
+                (PetFormController form) -> {
+                    if (editTarget != null) {
+                        form.setEditTarget(petRepository.findById(editTarget.getId()));
+                    }
+                    form.setOnSaved(this::reloadPets);
+                });
     }
 
     @FXML protected void onDeleteClick() {
         Pet selected = petsTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setHeaderText("Delete pet");
-        confirmation.setContentText("Delete pet \"" + selected.getName()
-                + "\"? This cannot be undone.");
-        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        if (!Alerts.confirm("Delete pet", "Delete pet \"" + selected.getName()
+                + "\"? This cannot be undone.")) {
             return;
         }
 
@@ -120,30 +104,9 @@ public class MyPetsController {
             petRepository.delete(selected);
             reloadPets();
         } catch (RuntimeException e) {
-            Alert error = new Alert(Alert.AlertType.ERROR);
-            error.setHeaderText("Pet was not deleted");
-            error.setContentText("The pet still has reservations that must be removed first.");
-            error.showAndWait();
+            Alerts.error("Pet was not deleted",
+                    "The pet still has reservations that must be removed first.");
         }
-    }
-
-    private void setupFilters() {
-        speciesFilter.getItems().add(ALL);
-        for (PetSpecies species : PetSpecies.values()) {
-            speciesFilter.getItems().add(species.name());
-        }
-        speciesFilter.getSelectionModel().selectFirst();
-
-        searchField.textProperty().addListener((obs, old, query) -> updateFilter());
-        speciesFilter.valueProperty().addListener((obs, old, value) -> updateFilter());
-    }
-
-    private void updateFilter() {
-        String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String species = ALL.equals(speciesFilter.getValue()) ? null : speciesFilter.getValue();
-        visiblePets.setPredicate(pet ->
-                (query.isEmpty() || searchText(pet).contains(query))
-                        && (species == null || pet.getSpecies().name().equals(species)));
     }
 
     private static String searchText(Pet pet) {
@@ -153,6 +116,6 @@ public class MyPetsController {
                 pet.getSpecies().name(),
                 pet.getBreed() == null ? "" : pet.getBreed(),
                 String.valueOf(pet.getBirthDate()),
-                pet.getWeight().toPlainString()).toLowerCase();
+                pet.getWeight().toPlainString());
     }
 }

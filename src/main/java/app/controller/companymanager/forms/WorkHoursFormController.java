@@ -1,13 +1,13 @@
 package app.controller.companymanager.forms;
 
+import app.controller.common.FormController;
 import app.enums.DayOfWeek;
 import app.model.Break;
 import app.model.WorkHours;
 import app.repository.WorkHoursRepository;
+import app.util.FormParsing;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -18,7 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class WorkHoursFormController {
+public class WorkHoursFormController extends FormController {
 
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
@@ -33,7 +33,6 @@ public class WorkHoursFormController {
 
     private int companyId;
     private Integer editTargetId;
-    private Runnable onSaved;
 
     @FXML public void initialize() {
         dayField.getItems().addAll(DayOfWeek.values());
@@ -62,15 +61,13 @@ public class WorkHoursFormController {
         breaksField.setText(breaks.toString());
     }
 
-    public void setOnSaved(Runnable onSaved) {
-        this.onSaved = onSaved;
-    }
-
     @FXML protected void onSaveClick(ActionEvent event) {
-        try {
+        save(event, () -> {
             DayOfWeek day = dayField.getSelectionModel().getSelectedItem();
-            LocalTime start = parseTime(startTimeField.getText(), "Start time must be HH:mm.");
-            LocalTime end = parseTime(endTimeField.getText(), "End time must be HH:mm.");
+            LocalTime start = FormParsing.parseTime(startTimeField.getText(),
+                    "Start time must be HH:mm.");
+            LocalTime end = FormParsing.parseTime(endTimeField.getText(),
+                    "End time must be HH:mm.");
             List<LocalTime[]> desiredBreaks = parseBreaks(breaksField.getText());
 
             if (editTargetId == null) {
@@ -78,25 +75,7 @@ public class WorkHoursFormController {
             } else {
                 workHoursRepository.updateWithBreaks(editTargetId, day, start, end, desiredBreaks);
             }
-
-            if (onSaved != null) {
-                onSaved.run();
-            }
-            close(event);
-        } catch (RuntimeException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText("Work hours were not saved");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
-    }
-
-    private static LocalTime parseTime(String text, String errorMessage) {
-        try {
-            return LocalTime.parse(text.trim(), TIME_FORMAT);
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException(errorMessage);
-        }
+        }, "Work hours were not saved");
     }
 
     private static List<LocalTime[]> parseBreaks(String text) {
@@ -112,18 +91,10 @@ public class WorkHoursFormController {
             if (parts.length != 2) {
                 throw new IllegalArgumentException("Each break must be \"HH:mm - HH:mm\".");
             }
-            LocalTime start = parseTime(parts[0], "Each break must be \"HH:mm - HH:mm\".");
-            LocalTime end = parseTime(parts[1], "Each break must be \"HH:mm - HH:mm\".");
+            LocalTime start = FormParsing.parseTime(parts[0], "Each break must be \"HH:mm - HH:mm\".");
+            LocalTime end = FormParsing.parseTime(parts[1], "Each break must be \"HH:mm - HH:mm\".");
             breaks.add(new LocalTime[]{start, end});
         }
         return breaks;
-    }
-
-    @FXML protected void onCancelClick(ActionEvent event) {
-        close(event);
-    }
-
-    private void close(ActionEvent event) {
-        ((Node) event.getSource()).getScene().getWindow().hide();
     }
 }

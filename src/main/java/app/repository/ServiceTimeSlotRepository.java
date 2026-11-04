@@ -17,17 +17,9 @@ public class ServiceTimeSlotRepository extends JpaRepository<ServiceTimeSlot> {
     }
 
     public List<ServiceTimeSlot> findByCompany(Company company) {
-        EntityManager em = JpaUtil.createEntityManager();
-        try {
-            return em.createQuery(
-                            "SELECT t FROM ServiceTimeSlot t JOIN FETCH t.service s "
-                                    + "WHERE s.company = :company ORDER BY t.startDateTime",
-                            ServiceTimeSlot.class)
-                    .setParameter("company", company)
-                    .getResultList();
-        } finally {
-            em.close();
-        }
+        return many("SELECT t FROM ServiceTimeSlot t JOIN FETCH t.service s "
+                        + "WHERE s.company = :company ORDER BY t.startDateTime",
+                "company", company);
     }
 
     public List<ServiceTimeSlot> findBookableByService(Service service) {
@@ -53,37 +45,21 @@ public class ServiceTimeSlotRepository extends JpaRepository<ServiceTimeSlot> {
     }
 
     public List<Object[]> findPriceRanges() {
-        EntityManager em = JpaUtil.createEntityManager();
-        try {
-            return em.createQuery(
-                            "SELECT t.service.id, MIN(t.price), MAX(t.price) "
-                                    + "FROM ServiceTimeSlot t "
-                                    + "WHERE t.isAvailable = true AND t.startDateTime > :now "
-                                    + "AND (SELECT COUNT(r) FROM Reservation r "
-                                    + "WHERE r.serviceTimeSlot = t AND r.status <> :cancelled "
-                                    + "AND r.status <> :rejected) < t.maxAnimals "
-                                    + "GROUP BY t.service.id",
-                            Object[].class)
-                    .setParameter("now", LocalDateTime.now())
-                    .setParameter("cancelled", ReservationStatus.CANCELLED)
-                    .setParameter("rejected", ReservationStatus.REJECTED)
-                    .getResultList();
-        } finally {
-            em.close();
-        }
+        return many(Object[].class,
+                "SELECT t.service.id, MIN(t.price), MAX(t.price) "
+                        + "FROM ServiceTimeSlot t "
+                        + "WHERE t.isAvailable = true AND t.startDateTime > :now "
+                        + "AND (SELECT COUNT(r) FROM Reservation r "
+                        + "WHERE r.serviceTimeSlot = t AND r.status <> :cancelled "
+                        + "AND r.status <> :rejected) < t.maxAnimals "
+                        + "GROUP BY t.service.id",
+                "now", LocalDateTime.now(),
+                "cancelled", ReservationStatus.CANCELLED,
+                "rejected", ReservationStatus.REJECTED);
     }
 
     public ServiceTimeSlot findByIdWithServiceAndReservations(int id) {
-        EntityManager em = JpaUtil.createEntityManager();
-        try {
-            return em.createQuery(
-                            "SELECT t FROM ServiceTimeSlot t JOIN FETCH t.service "
-                                    + "LEFT JOIN FETCH t.reservations WHERE t.id = :id",
-                            ServiceTimeSlot.class)
-                    .setParameter("id", id)
-                    .getSingleResult();
-        } finally {
-            em.close();
-        }
+        return single("SELECT t FROM ServiceTimeSlot t JOIN FETCH t.service "
+                + "LEFT JOIN FETCH t.reservations WHERE t.id = :id", "id", id);
     }
 }

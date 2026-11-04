@@ -7,19 +7,18 @@ import app.model.User;
 import app.repository.CommentRepository;
 import app.repository.CompanyRepository;
 import app.repository.UserRepository;
+import app.util.Alerts;
+import app.util.Converters;
 import app.util.Session;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,8 +33,6 @@ public class ProfileCommentsController {
             "-fx-background-color: #f7f7f7; -fx-background-radius: 6; "
                     + "-fx-border-color: #eeeeee; -fx-border-radius: 6; -fx-padding: 8;";
     private static final String META_STYLE = "-fx-font-size: 11px; -fx-text-fill: #777777;";
-    private static final DateTimeFormatter DATE_TIME_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @FXML private Label titleLabel;
     @FXML private VBox commentsBox;
@@ -110,7 +107,7 @@ public class ProfileCommentsController {
 
     private VBox createCard(Comment comment, String style) {
         Label authorLabel = new Label(comment.getAuthor().getFullName()
-                + (comment.isDeleted() ? "" : "  \u00b7  " + comment.getCreatedAt().format(DATE_TIME_FORMAT)));
+                + (comment.isDeleted() ? "" : "  \u00b7  " + comment.getCreatedAt().format(Converters.DATE_TIME_FORMAT)));
         authorLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
 
         Label contentLabel = new Label(comment.isDeleted()
@@ -121,9 +118,9 @@ public class ProfileCommentsController {
 
         VBox card = new VBox(4.0, authorLabel, contentLabel);
 
-        User current = Session.getCurrentUser();
-        boolean ownComment = current != null && current.getId() == comment.getAuthor().getId();
-        boolean admin = current != null && current.getRole() == UserRole.ADMIN;
+        User current = Session.requireUser();
+        boolean ownComment = current.getId() == comment.getAuthor().getId();
+        boolean admin = current.getRole() == UserRole.ADMIN;
         if (!comment.isDeleted()) {
             HBox actions = new HBox(8.0);
             actions.setAlignment(Pos.CENTER_LEFT);
@@ -161,13 +158,11 @@ public class ProfileCommentsController {
     }
 
     private void saveEdit(Comment comment, TextField editField) {
-        try {
+        Alerts.guarded("Comment was not saved", () -> {
             comment.editContent(editField.getText());
             commentRepository.update(comment);
             reloadComments();
-        } catch (RuntimeException e) {
-            showError(e.getMessage());
-        }
+        });
     }
 
     private void startReply(Comment parent, VBox parentCard) {
@@ -185,20 +180,15 @@ public class ProfileCommentsController {
     }
 
     private void deleteComment(Comment comment) {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setHeaderText("Delete comment");
-        confirmation.setContentText("Delete this comment? This cannot be undone.");
-        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        if (!Alerts.confirm("Delete comment", "Delete this comment? This cannot be undone.")) {
             return;
         }
 
-        try {
+        Alerts.guarded("Comment was not saved", () -> {
             comment.delete();
             commentRepository.update(comment);
             reloadComments();
-        } catch (RuntimeException e) {
-            showError(e.getMessage());
-        }
+        });
     }
 
     @FXML protected void onAddCommentClick() {
@@ -206,13 +196,13 @@ public class ProfileCommentsController {
     }
 
     private void addComment(String content, Comment parent) {
-        try {
+        Alerts.guarded("Comment was not saved", () -> {
             String text = content == null ? "" : content.trim();
             if (text.isEmpty()) {
                 throw new IllegalArgumentException("Comment cannot be empty.");
             }
 
-            User author = userRepository.findByIdWithComments(Session.getCurrentUser().getId());
+            User author = userRepository.findByIdWithComments(Session.requireUser().getId());
             Company companyTarget = company == null
                     ? null : companyRepository.findByIdWithProfileComments(company.getId());
             User userTarget = profileOwner == null
@@ -225,15 +215,6 @@ public class ProfileCommentsController {
 
             newCommentArea.clear();
             reloadComments();
-        } catch (RuntimeException e) {
-            showError(e.getMessage());
-        }
-    }
-
-    private void showError(String message) {
-        Alert error = new Alert(Alert.AlertType.ERROR);
-        error.setHeaderText("Comment was not saved");
-        error.setContentText(message);
-        error.showAndWait();
+        });
     }
 }

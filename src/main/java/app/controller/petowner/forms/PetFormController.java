@@ -1,15 +1,15 @@
 package app.controller.petowner.forms;
 
+import app.controller.common.FormController;
 import app.enums.PetSpecies;
 import app.model.Pet;
 import app.model.User;
 import app.repository.PetRepository;
 import app.repository.UserRepository;
+import app.util.FormParsing;
 import app.util.Session;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -19,7 +19,7 @@ import javafx.scene.control.TextField;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public class PetFormController {
+public class PetFormController extends FormController {
 
     @FXML private Label formTitleLabel;
     @FXML private TextField nameField;
@@ -33,11 +33,6 @@ public class PetFormController {
     private final UserRepository userRepository = new UserRepository();
 
     private Pet editTarget;
-    private Runnable onSaved;
-
-    public void setOnSaved(Runnable onSaved) {
-        this.onSaved = onSaved;
-    }
 
     @FXML public void initialize() {
         speciesField.getItems().addAll(PetSpecies.values());
@@ -56,69 +51,32 @@ public class PetFormController {
     }
 
     @FXML protected void onSaveClick(ActionEvent event) {
-        try {
+        save(event, () -> {
             PetSpecies species = speciesField.getSelectionModel().getSelectedItem();
             if (species == null) {
                 throw new IllegalArgumentException("Select a species.");
             }
-            String name = requiredText(nameField.getText(), "Name cannot be empty.");
-            String description = optionalText(descriptionField.getText());
-            String breed = optionalText(breedField.getText());
+            String name = FormParsing.textOrNull(nameField);
+            if (name == null) {
+                throw new IllegalArgumentException("Name cannot be empty.");
+            }
+            String description = FormParsing.textOrNull(descriptionField);
+            String breed = FormParsing.textOrNull(breedField);
             LocalDate birthDate = birthDateField.getValue();
             if (birthDate == null) {
                 throw new IllegalArgumentException("Birth date cannot be null or in the future.");
             }
-            BigDecimal weight = parseWeight(weightField.getText());
+            BigDecimal weight = FormParsing.parseBigDecimal(weightField.getText(),
+                    "Weight must be a positive number.");
 
             if (editTarget == null) {
-                User user = Session.getCurrentUser();
-                if (user == null) {
-                    throw new IllegalArgumentException("You must be signed in to add a pet.");
-                }
-                User owner = userRepository.findByIdWithPets(user.getId());
+                User owner = userRepository.findByIdWithPets(Session.requireUser().getId());
                 Pet pet = new Pet(name, description, species, breed, birthDate, weight, owner);
                 petRepository.save(pet);
             } else {
                 editTarget.updateDetails(name, description, species, breed, birthDate, weight);
                 petRepository.update(editTarget);
             }
-
-            if (onSaved != null) {
-                onSaved.run();
-            }
-            close(event);
-        } catch (RuntimeException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText("Pet was not saved");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
-    }
-
-    @FXML protected void onCancelClick(ActionEvent event) {
-        close(event);
-    }
-
-    private static String requiredText(String text, String errorMessage) {
-        if (text == null || text.isBlank()) {
-            throw new IllegalArgumentException(errorMessage);
-        }
-        return text.trim();
-    }
-
-    private static String optionalText(String text) {
-        return text == null || text.isBlank() ? null : text.trim();
-    }
-
-    private static BigDecimal parseWeight(String text) {
-        try {
-            return new BigDecimal(text.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Weight must be a positive number.");
-        }
-    }
-
-    private void close(ActionEvent event) {
-        ((Node) event.getSource()).getScene().getWindow().hide();
+        }, "Pet was not saved");
     }
 }

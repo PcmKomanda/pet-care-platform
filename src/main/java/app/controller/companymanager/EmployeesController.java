@@ -6,21 +6,19 @@ import app.model.Company;
 import app.model.User;
 import app.repository.CompanyRepository;
 import app.repository.UserRepository;
+import app.util.Alerts;
 import app.util.SceneManager;
 import app.util.Session;
+import app.util.TableFilters;
+import app.util.Tables;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 
@@ -41,7 +39,6 @@ public class EmployeesController {
     private final UserRepository userRepository = new UserRepository();
     private final CompanyRepository companyRepository = new CompanyRepository();
     private final ObservableList<User> employees = FXCollections.observableArrayList();
-    private final FilteredList<User> visibleEmployees = new FilteredList<>(employees, user -> true);
 
     private Company company;
 
@@ -53,31 +50,19 @@ public class EmployeesController {
         roleColumn.setCellValueFactory(new PropertyValueFactory<>("role"));
         statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
 
-        employeesTable.setItems(visibleEmployees);
-        searchField.textProperty().addListener((obs, old, query) -> updateFilter());
+        TableFilters.install(searchField, employeesTable, employees, EmployeesController::searchText);
 
-        employeesTable.getSelectionModel().selectedItemProperty().addListener((obs, old, user) -> {
-            editButton.setDisable(user == null);
-            deleteButton.setDisable(user == null);
-            commentsButton.setDisable(user == null);
-        });
+        Tables.bindSelection(employeesTable, editButton, deleteButton, commentsButton);
 
-        User user = Session.getCurrentUser();
-        company = user == null ? null : companyRepository.findByManagerWithEmployees(user);
+        company = companyRepository.findByManagerWithEmployees(Session.requireUser());
         reloadEmployees();
-    }
-
-    private void updateFilter() {
-        String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        visibleEmployees.setPredicate(user ->
-                query.isEmpty() || searchText(user).contains(query));
     }
 
     private static String searchText(User user) {
         return String.join(" ",
                 user.getUsername(),
                 user.getFullName(),
-                user.getEmail()).toLowerCase();
+                user.getEmail());
     }
 
     private void reloadEmployees() {
@@ -97,39 +82,31 @@ public class EmployeesController {
     }
 
     private void openEmployeeForm(User editTarget) throws IOException {
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        EmployeeFormController form = SceneManager.switchScene(stage, "company-manager/forms/employee.fxml",
-                editTarget == null ? "Add employee" : "Edit employee");
-        form.setCompany(company);
-        if (editTarget != null) {
-            form.setEditTarget(editTarget);
-        }
-        form.setOnSaved(this::reloadEmployees);
-        stage.showAndWait();
+        SceneManager.showModal("company-manager/forms/employee.fxml",
+                editTarget == null ? "Add employee" : "Edit employee",
+                (EmployeeFormController form) -> {
+                    form.setCompany(company);
+                    if (editTarget != null) {
+                        form.setEditTarget(editTarget);
+                    }
+                    form.setOnSaved(this::reloadEmployees);
+                });
     }
 
     @FXML protected void onCommentsClick() throws IOException {
         User selected = employeesTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        ProfileCommentsController view = SceneManager.switchScene(stage,
-                "common/profile-comments.fxml", "Employee comments");
-        view.setProfileOwner(selected);
-        stage.showAndWait();
+        SceneManager.showModal("common/profile-comments.fxml", "Employee comments",
+                (ProfileCommentsController view) -> view.setProfileOwner(selected));
     }
 
     @FXML protected void onDeleteClick() {
         User selected = employeesTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setHeaderText("Delete employee");
-        confirmation.setContentText("Delete the account of \"" + selected.getFullName()
-                + "\"? This cannot be undone.");
-        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        if (!Alerts.confirm("Delete employee", "Delete the account of \"" + selected.getFullName()
+                + "\"? This cannot be undone.")) {
             return;
         }
 
@@ -137,11 +114,8 @@ public class EmployeesController {
             userRepository.delete(selected);
             reloadEmployees();
         } catch (RuntimeException e) {
-            Alert error = new Alert(Alert.AlertType.ERROR);
-            error.setHeaderText("Employee was not deleted");
-            error.setContentText("The employee still has linked records (reservations, "
-                    + "reviews, comments or messages) that must be removed first.");
-            error.showAndWait();
+            Alerts.error("Employee was not deleted", "The employee still has linked records "
+                    + "(reservations, reviews, comments or messages) that must be removed first.");
         }
     }
 }

@@ -1,6 +1,8 @@
 package app.controller.companymanager.forms;
 
+import app.controller.common.FormController;
 import app.enums.PetSpecies;
+import app.enums.ServiceLocation;
 import app.enums.ServiceStatus;
 import app.enums.ServiceType;
 import app.model.Company;
@@ -8,15 +10,14 @@ import app.model.Service;
 import app.model.User;
 import app.repository.ServiceRepository;
 import app.repository.UserRepository;
+import app.util.Converters;
+import app.util.FormParsing;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -34,12 +35,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class ServiceFormController {
+public class ServiceFormController extends FormController {
 
     @FXML private Label formTitleLabel;
     @FXML private TextField nameField;
     @FXML private TextField descriptionField;
     @FXML private ComboBox<ServiceType> typeField;
+    @FXML private ComboBox<ServiceLocation> locationField;
     @FXML private TextField durationField;
     @FXML private CheckBox dogBox;
     @FXML private CheckBox catBox;
@@ -58,7 +60,6 @@ public class ServiceFormController {
 
     private Company company;
     private Service editTarget;
-    private Runnable onSaved;
 
     public void setCompany(Company company) {
         this.company = company;
@@ -66,17 +67,8 @@ public class ServiceFormController {
     }
 
     private void loadPerformers() {
-        StringConverter<User> converter = new StringConverter<>() {
-            @Override
-            public String toString(User user) {
-                return user == null ? "" : user.getFullName();
-            }
-
-            @Override
-            public User fromString(String text) {
-                return null;
-            }
-        };
+        StringConverter<User> converter = Converters.display(
+                user -> user == null ? "" : user.getFullName());
         Callback<User, ObservableValue<Boolean>> selectedProperty =
                 user -> performerSelection.computeIfAbsent(user.getId(), id -> new SimpleBooleanProperty(false));
         performersField.setCellFactory(CheckBoxListCell.forListView(selectedProperty, converter));
@@ -88,16 +80,13 @@ public class ServiceFormController {
         performersField.setItems(FXCollections.observableArrayList(employees));
     }
 
-    public void setOnSaved(Runnable onSaved) {
-        this.onSaved = onSaved;
-    }
-
     public void setEditTarget(Service service) {
         this.editTarget = service;
         formTitleLabel.setText("Edit service");
         nameField.setText(service.getName());
         descriptionField.setText(service.getDescription());
         typeField.getSelectionModel().select(service.getType());
+        locationField.getSelectionModel().select(service.getLocation());
         durationField.setText(String.valueOf(service.getDurationMinutes()));
         setSpeciesSelected(service.getSpecies());
         minWeightField.setText(service.getMinPetWeight() == null
@@ -125,19 +114,26 @@ public class ServiceFormController {
         statusField.getItems().addAll(ServiceStatus.values());
         typeField.getSelectionModel().selectFirst();
         statusField.getSelectionModel().selectFirst();
+        locationField.getItems().addAll(ServiceLocation.values());
+        locationField.setConverter(Converters.display(ServiceFormController::locationText));
+        locationField.getSelectionModel().selectFirst();
+    }
+
+    private static String locationText(ServiceLocation location) {
+        return location == ServiceLocation.AT_COMPANY ? "At company" : "At owner's home";
     }
 
     @FXML protected void onSaveClick(ActionEvent event) {
-        try {
+        save(event, () -> {
             List<PetSpecies> species = selectedSpecies();
             if (species.isEmpty()) {
                 throw new IllegalArgumentException("Select at least one species.");
             }
-            int duration = parseInt(durationField.getText(),
+            int duration = FormParsing.parseInt(durationField.getText(),
                     "Duration must be a positive integer.");
-            BigDecimal minWeight = parseOptionalBigDecimal(minWeightField.getText(),
+            BigDecimal minWeight = FormParsing.parseOptionalBigDecimal(minWeightField.getText(),
                     "Minimum weight must be a number.");
-            BigDecimal maxWeight = parseOptionalBigDecimal(maxWeightField.getText(),
+            BigDecimal maxWeight = FormParsing.parseOptionalBigDecimal(maxWeightField.getText(),
                     "Maximum weight must be a number.");
 
             if (editTarget == null) {
@@ -145,6 +141,7 @@ public class ServiceFormController {
                         nameField.getText(),
                         descriptionField.getText(),
                         typeField.getSelectionModel().getSelectedItem(),
+                        locationField.getSelectionModel().getSelectedItem(),
                         duration,
                         species,
                         minWeight,
@@ -160,6 +157,7 @@ public class ServiceFormController {
                         nameField.getText(),
                         descriptionField.getText(),
                         typeField.getSelectionModel().getSelectedItem(),
+                        locationField.getSelectionModel().getSelectedItem(),
                         duration,
                         species,
                         minWeight,
@@ -168,21 +166,7 @@ public class ServiceFormController {
                 applyPerformerChanges(editTarget);
                 serviceRepository.update(editTarget);
             }
-
-            if (onSaved != null) {
-                onSaved.run();
-            }
-            close(event);
-        } catch (RuntimeException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText("Service was not saved");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
-        }
-    }
-
-    @FXML protected void onCancelClick(ActionEvent event) {
-        close(event);
+        }, "Service was not saved");
     }
 
     private List<User> selectedPerformers() {
@@ -222,28 +206,5 @@ public class ServiceFormController {
         birdBox.setSelected(species.contains(PetSpecies.BIRD));
         rabbitBox.setSelected(species.contains(PetSpecies.RABBIT));
         otherBox.setSelected(species.contains(PetSpecies.OTHER));
-    }
-
-    private int parseInt(String text, String errorMessage) {
-        try {
-            return Integer.parseInt(text.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(errorMessage);
-        }
-    }
-
-    private BigDecimal parseOptionalBigDecimal(String text, String errorMessage) {
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        try {
-            return new BigDecimal(text.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(errorMessage);
-        }
-    }
-
-    private void close(ActionEvent event) {
-        ((Node) event.getSource()).getScene().getWindow().hide();
     }
 }

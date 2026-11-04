@@ -2,7 +2,6 @@ package app.controller.shell;
 
 import app.controller.companymanager.CompanySettingsController;
 import app.model.Company;
-import app.model.User;
 import app.repository.CompanyRepository;
 import app.util.SceneManager;
 import app.util.Session;
@@ -45,11 +44,10 @@ public class CompanyManagerController extends RoleShellController {
     }
 
     private void refreshManagedCompanyLabel() {
-        User user = Session.getCurrentUser();
-        if (user == null || managedCompanyLabel == null) {
+        if (managedCompanyLabel == null) {
             return;
         }
-        Company company = new CompanyRepository().findByManager(user);
+        Company company = new CompanyRepository().findByManager(Session.requireUser());
         managedCompanyLabel.setText(company != null
                 ? "Managing: " + company.getName()
                 : "Managing: no company");

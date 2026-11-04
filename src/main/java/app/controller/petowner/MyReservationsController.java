@@ -6,94 +6,45 @@ import app.enums.ReservationStatus;
 import app.model.Reservation;
 import app.model.User;
 import app.repository.ReservationRepository;
+import app.util.Alerts;
+import app.util.CardList;
+import app.util.Cards;
+import app.util.Converters;
 import app.util.SceneManager;
 import app.util.Session;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
 
 public class MyReservationsController {
-
-    private static final String ALL = "All";
-    private static final String CARD_STYLE =
-            "-fx-background-color: white; -fx-background-radius: 6; "
-                    + "-fx-border-color: #dddddd; -fx-border-radius: 6; -fx-padding: 12;";
-    private static final String DETAIL_STYLE = "-fx-font-size: 12px; -fx-text-fill: #555555;";
-    private static final String VALUE_STYLE = "-fx-font-size: 12px; -fx-font-weight: bold;";
-    private static final DateTimeFormatter DATE_TIME_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @FXML private TextField searchField;
     @FXML private ComboBox<String> statusFilter;
     @FXML private VBox cardsBox;
 
     private final ReservationRepository reservationRepository = new ReservationRepository();
-    private List<Reservation> reservations = List.of();
+    private CardList<Reservation> cards;
 
     @FXML public void initialize() {
-        setupFilters();
+        cards = CardList.install(searchField, cardsBox, MyReservationsController::searchText,
+                        this::createCard, "No reservations match your search.")
+                .addEnumFilter(statusFilter, ReservationStatus.class,
+                        (reservation, status) -> reservation.getStatus() == status);
         reloadReservations();
     }
 
     private void reloadReservations() {
-        User user = Session.getCurrentUser();
-        if (user != null) {
-            reservations = reservationRepository.findByCustomerWithDetails(user);
-        }
-        updateCards();
-    }
-
-    private void setupFilters() {
-        statusFilter.getItems().add(ALL);
-        for (ReservationStatus status : ReservationStatus.values()) {
-            statusFilter.getItems().add(status.toString());
-        }
-        statusFilter.getSelectionModel().selectFirst();
-
-        searchField.textProperty().addListener((obs, old, query) -> updateCards());
-        statusFilter.valueProperty().addListener((obs, old, value) -> updateCards());
-    }
-
-    private void updateCards() {
-        String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String status = ALL.equals(statusFilter.getValue()) ? null : statusFilter.getValue();
-
-        cardsBox.getChildren().clear();
-        boolean any = false;
-        for (Reservation reservation : reservations) {
-            if (!matches(reservation, query, status)) {
-                continue;
-            }
-            any = true;
-            cardsBox.getChildren().add(createCard(reservation));
-        }
-        if (!any) {
-            Label empty = new Label("No reservations match your search.");
-            empty.setStyle("-fx-font-size: 14px; -fx-text-fill: #888888;");
-            cardsBox.getChildren().add(empty);
-        }
-    }
-
-    private static boolean matches(Reservation reservation, String query, String status) {
-        boolean matchesQuery = query.isEmpty() || searchText(reservation).contains(query);
-        boolean matchesStatus = status == null || reservation.getStatus().toString().equals(status);
-        return matchesQuery && matchesStatus;
+        cards.setItems(reservationRepository.findByCustomerWithDetails(Session.requireUser()));
     }
 
     private static String searchText(Reservation reservation) {
@@ -101,8 +52,8 @@ public class MyReservationsController {
         return String.join(" ",
                 reservation.getServiceTimeSlot().getService().getName(),
                 reservation.getServiceTimeSlot().getService().getCompany().getName(),
-                DATE_TIME_FORMAT.format(reservation.getServiceTimeSlot().getStartDateTime()),
-                DATE_TIME_FORMAT.format(reservation.getServiceTimeSlot().getEndDateTime()),
+                Converters.DATE_TIME_FORMAT.format(reservation.getServiceTimeSlot().getStartDateTime()),
+                Converters.DATE_TIME_FORMAT.format(reservation.getServiceTimeSlot().getEndDateTime()),
                 reservation.getPet().getName(),
                 caretaker == null ? "" : caretaker.getFullName(),
                 reservation.getBookedPrice().toPlainString(),
@@ -126,20 +77,17 @@ public class MyReservationsController {
         left.setAlignment(Pos.TOP_LEFT);
 
         VBox right = new VBox(4.0,
-                detailRow("Start", DATE_TIME_FORMAT.format(
+                Cards.detailRow("Start", Converters.DATE_TIME_FORMAT.format(
                         reservation.getServiceTimeSlot().getStartDateTime())),
-                detailRow("End", DATE_TIME_FORMAT.format(
+                Cards.detailRow("End", Converters.DATE_TIME_FORMAT.format(
                         reservation.getServiceTimeSlot().getEndDateTime())),
-                detailRow("Caretaker", caretakerText(reservation)),
-                detailRow("Price", reservation.getBookedPrice().toPlainString()),
-                detailRow("Status", reservation.getStatus().toString()));
+                Cards.detailRow("Caretaker", caretakerText(reservation)),
+                Cards.detailRow("Price", reservation.getBookedPrice().toPlainString()),
+                Cards.detailRow("Status", reservation.getStatus().toString()));
         if (reservation.getCancellationReason() != null) {
-            right.getChildren().add(detailRow("Reason", reservation.getCancellationReason()));
+            right.getChildren().add(Cards.detailRow("Reason", reservation.getCancellationReason()));
         }
         right.setAlignment(Pos.TOP_RIGHT);
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Region buttonSpacer = new Region();
         HBox.setHgrow(buttonSpacer, Priority.ALWAYS);
@@ -160,11 +108,7 @@ public class MyReservationsController {
             bottom.getChildren().add(reviewButton);
         }
 
-        VBox card = new VBox(8.0,
-                new HBox(16.0, left, spacer, right),
-                bottom);
-        card.setStyle(CARD_STYLE);
-        return card;
+        return Cards.card(left, right, bottom);
     }
 
     private static boolean canBeCancelled(Reservation reservation) {
@@ -176,25 +120,18 @@ public class MyReservationsController {
         if (reservation.getStatus() != ReservationStatus.COMPLETED) {
             return false;
         }
-        User user = Session.getCurrentUser();
-        return user != null && reservation.getReviews().stream()
+        User user = Session.requireUser();
+        return reservation.getReviews().stream()
                 .noneMatch(review -> review.getAuthor().getId() == user.getId());
     }
 
     private void openReviewForm(Reservation reservation) {
         try {
-            Stage stage = new Stage();
-            stage.initModality(Modality.APPLICATION_MODAL);
-            ReviewFormController form = SceneManager.switchScene(stage,
-                    "pet-owner/forms/review-form.fxml", "Leave review");
-            form.setReservation(reservation);
-            stage.showAndWait();
+            SceneManager.showModal("pet-owner/forms/review-form.fxml", "Leave review",
+                    (ReviewFormController form) -> form.setReservation(reservation));
             reloadReservations();
         } catch (IOException e) {
-            Alert error = new Alert(Alert.AlertType.ERROR);
-            error.setHeaderText("Review form failed to open");
-            error.setContentText(e.getMessage());
-            error.showAndWait();
+            Alerts.error("Review form failed to open", e.getMessage());
         }
     }
 
@@ -205,61 +142,23 @@ public class MyReservationsController {
 
     private void openReport(Reservation reservation) {
         try {
-            Stage stage = new Stage();
-            stage.initModality(Modality.APPLICATION_MODAL);
-            ReportViewController view = SceneManager.switchScene(stage,
-                    "pet-owner/forms/report-view.fxml", "Service report");
-            view.setReport(reservation.getServiceReport());
-            stage.showAndWait();
+            SceneManager.showModal("pet-owner/forms/report-view.fxml", "Service report",
+                    (ReportViewController view) -> view.setReport(reservation.getServiceReport()));
         } catch (IOException e) {
-            Alert error = new Alert(Alert.AlertType.ERROR);
-            error.setHeaderText("Report failed to open");
-            error.setContentText(e.getMessage());
-            error.showAndWait();
+            Alerts.error("Report failed to open", e.getMessage());
         }
     }
 
     private void onCancelClick(Reservation reservation) {
-        String reason = askReason("Cancel reservation", "Enter the cancellation reason:");
-        if (reason == null) return;
-
-        try {
+        String reason = Alerts.promptRequired("Cancel reservation", "Enter the cancellation reason:",
+                "The reason cannot be empty.");
+        if (reason == null) {
+            return;
+        }
+        Alerts.guarded("Reservation was not cancelled", () -> {
             reservation.cancel(reason);
             reservationRepository.update(reservation);
             reloadReservations();
-        } catch (RuntimeException e) {
-            Alert error = new Alert(Alert.AlertType.ERROR);
-            error.setHeaderText("Reservation was not cancelled");
-            error.setContentText(e.getMessage());
-            error.showAndWait();
-        }
-    }
-
-    private String askReason(String header, String content) {
-        TextInputDialog dialog = new TextInputDialog();
-        dialog.setHeaderText(header);
-        dialog.setContentText(content);
-        while (true) {
-            Optional<String> result = dialog.showAndWait();
-            if (result.isEmpty()) {
-                return null;
-            }
-            String reason = result.get().trim();
-            if (!reason.isEmpty()) {
-                return reason;
-            }
-            Alert error = new Alert(Alert.AlertType.ERROR);
-            error.setHeaderText(header);
-            error.setContentText("The reason cannot be empty.");
-            error.showAndWait();
-        }
-    }
-
-    private static HBox detailRow(String label, String value) {
-        Label nameLabel = new Label(label + ": ");
-        nameLabel.setStyle(DETAIL_STYLE);
-        Label valueLabel = new Label(value);
-        valueLabel.setStyle(VALUE_STYLE);
-        return new HBox(2.0, nameLabel, valueLabel);
+        });
     }
 }

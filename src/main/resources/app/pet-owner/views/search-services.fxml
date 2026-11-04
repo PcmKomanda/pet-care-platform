@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
@@ -27,6 +28,31 @@
                 <ComboBox fx:id="speciesFilter"/>
                 <Label text="Status:"/>
                 <ComboBox fx:id="statusFilter"/>
+            </HBox>
+            <HBox spacing="8.0" alignment="CENTER_LEFT">
+                <Label text="City:"/>
+                <ComboBox fx:id="cityFilter"/>
+                <Label text="Date:"/>
+                <DatePicker fx:id="dateFilter" promptText="Available on"/>
+                <Label text="From:"/>
+                <TextField fx:id="timeFilter" promptText="HH:MM" prefWidth="70"/>
+                <Label text="Pet weight (kg):"/>
+                <TextField fx:id="weightFilter" promptText="Any" prefWidth="70"/>
+                <Label text="Price:"/>
+                <TextField fx:id="minPriceFilter" promptText="Min" prefWidth="70"/>
+                <TextField fx:id="maxPriceFilter" promptText="Max" prefWidth="70"/>
+                <Label text="Duration:"/>
+                <ComboBox fx:id="durationFilter"/>
+                <Label text="Rating:"/>
+                <ComboBox fx:id="ratingFilter"/>
+                <Label text="Availability:"/>
+                <ComboBox fx:id="availabilityFilter"/>
+            </HBox>
+            <HBox spacing="8.0" alignment="CENTER_LEFT">
+                <Label text="Location:"/>
+                <ComboBox fx:id="locationFilter"/>
+                <Label text="Sort by:"/>
+                <ComboBox fx:id="sortFilter"/>
             </HBox>
         </VBox>
     </top>

@@ -5,6 +5,7 @@ import app.model.Company;
 import app.model.User;
 import app.repository.UserRepository;
 import app.util.SceneManager;
+import app.util.Tables;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -13,8 +14,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 
@@ -39,8 +38,7 @@ public class CompanyEmployeesController {
 
         employeesTable.setItems(employees);
 
-        employeesTable.getSelectionModel().selectedItemProperty().addListener((obs, old, user) ->
-                commentsButton.setDisable(user == null));
+        Tables.bindSelection(employeesTable, commentsButton);
     }
 
     public void setCompany(Company company) {
@@ -52,11 +50,7 @@ public class CompanyEmployeesController {
         User selected = employeesTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        Stage stage = new Stage();
-        stage.initModality(Modality.APPLICATION_MODAL);
-        ProfileCommentsController view = SceneManager.switchScene(stage,
-                "common/profile-comments.fxml", "Employee comments");
-        view.setProfileOwner(selected);
-        stage.showAndWait();
+        SceneManager.showModal("common/profile-comments.fxml", "Employee comments",
+                (ProfileCommentsController view) -> view.setProfileOwner(selected));
     }
 }

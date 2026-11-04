@@ -1,17 +1,13 @@
 package app.controller.petowner.forms;
 
 import app.model.ServiceReport;
+import app.util.Converters;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 
-import java.time.format.DateTimeFormatter;
-
 public class ReportViewController {
-
-    private static final DateTimeFormatter DATE_TIME_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @FXML private Label actualStartLabel;
     @FXML private Label actualEndLabel;
@@ -22,8 +18,8 @@ public class ReportViewController {
     @FXML private Label behaviorLabel;
 
     public void setReport(ServiceReport report) {
-        actualStartLabel.setText(DATE_TIME_FORMAT.format(report.getActualStartTime()));
-        actualEndLabel.setText(DATE_TIME_FORMAT.format(report.getActualEndTime()));
+        actualStartLabel.setText(Converters.DATE_TIME_FORMAT.format(report.getActualStartTime()));
+        actualEndLabel.setText(Converters.DATE_TIME_FORMAT.format(report.getActualEndTime()));
         activityLabel.setText(textOrDash(report.getActivityDescription()));
         distanceLabel.setText(report.getDistanceWalked() == null
                 ? "-" : report.getDistanceWalked().toPlainString());

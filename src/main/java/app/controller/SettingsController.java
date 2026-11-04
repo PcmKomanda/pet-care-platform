@@ -3,6 +3,7 @@ package app.controller;
 import app.model.User;
 import app.repository.UserRepository;
 import app.util.PasswordHasher;
+import app.util.InlineMessage;
 import app.util.Session;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -36,7 +37,7 @@ public class SettingsController {
 
     @FXML
     public void initialize() {
-        User user = Session.getCurrentUser();
+        User user = Session.requireUser();
         usernameLabel.setText("Signed in as: " + user.getUsername());
         fullNameField.setText(user.getFullName());
         emailField.setText(user.getEmail());
@@ -44,16 +45,16 @@ public class SettingsController {
 
     @FXML
     protected void onSaveProfileClick() {
-        User user = Session.getCurrentUser();
+        User user = Session.requireUser();
         try {
             user.updateProfile(fullNameField.getText(), emailField.getText());
             userRepository.update(user);
-            showProfileMessage("Profile saved.", false);
+            InlineMessage.show(profileMessageLabel, "Profile saved.", false);
             if (onProfileSaved != null) {
                 onProfileSaved.run();
             }
         } catch (IllegalArgumentException e) {
-            showProfileMessage(e.getMessage(), true);
+            InlineMessage.show(profileMessageLabel, e.getMessage(), true);
         }
     }
 
@@ -61,33 +62,23 @@ public class SettingsController {
     protected void onChangePasswordClick() {
         String newPassword = newPasswordField.getText();
         if (newPassword.isBlank()) {
-            showPasswordMessage("Password cannot be empty.", true);
+            InlineMessage.show(passwordMessageLabel, "Password cannot be empty.", true);
             return;
         }
         if (!newPassword.equals(confirmPasswordField.getText())) {
-            showPasswordMessage("Passwords do not match.", true);
+            InlineMessage.show(passwordMessageLabel, "Passwords do not match.", true);
             return;
         }
 
-        User user = Session.getCurrentUser();
+        User user = Session.requireUser();
         try {
             user.changePassword(PasswordHasher.hash(newPassword));
             userRepository.update(user);
             newPasswordField.clear();
             confirmPasswordField.clear();
-            showPasswordMessage("Password changed.", false);
+            InlineMessage.show(passwordMessageLabel, "Password changed.", false);
         } catch (IllegalArgumentException e) {
-            showPasswordMessage(e.getMessage(), true);
+            InlineMessage.show(passwordMessageLabel, e.getMessage(), true);
         }
-    }
-
-    private void showProfileMessage(String text, boolean error) {
-        profileMessageLabel.setStyle(error ? "-fx-text-fill: red;" : "-fx-text-fill: green;");
-        profileMessageLabel.setText(text);
-    }
-
-    private void showPasswordMessage(String text, boolean error) {
-        passwordMessageLabel.setStyle(error ? "-fx-text-fill: red;" : "-fx-text-fill: green;");
-        passwordMessageLabel.setText(text);
     }
 }

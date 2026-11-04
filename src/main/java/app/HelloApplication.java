@@ -13,12 +13,12 @@ public class HelloApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         try {
-            JpaUtil.startDatabase();
+            JpaUtil.getFactory();
         } catch (RuntimeException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Database unavailable");
             alert.setHeaderText("Could not connect to the database");
-            alert.setContentText(e.getMessage());
+            alert.setContentText("Start MySQL first ('docker compose up -d' or the XAMPP control panel), then run the app again.");
             alert.showAndWait();
             Platform.exit();
             return;
