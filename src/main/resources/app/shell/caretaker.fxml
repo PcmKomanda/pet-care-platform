@@ -17,6 +17,7 @@
             <Label text="Caretaker" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
             <Button text="My schedule" onAction="#onScheduleClick" maxWidth="Infinity"/>
             <Button text="Assigned reservations" onAction="#onReservationsClick" maxWidth="Infinity"/>
+            <Button text="My company" onAction="#onCompanyClick" maxWidth="Infinity"/>
             <Button text="Messages" onAction="#onMessagesClick" maxWidth="Infinity"/>
             <Button text="Settings" onAction="#onSettingsClick" maxWidth="Infinity"/>
             <Button text="Logout" onAction="#onLogout" maxWidth="Infinity"/>

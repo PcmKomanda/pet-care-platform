@@ -26,7 +26,6 @@ public class UserFormController {
 
     private Runnable onSaved;
 
-    /** Called after a user was saved, so the opening view can refresh itself. */
     public void setOnSaved(Runnable onSaved) {
         this.onSaved = onSaved;
     }

@@ -23,6 +23,8 @@ public class CompanyManagerController extends RoleShellController {
     @FXML
     private Button employeesButton;
     @FXML
+    private Button timeSlotsButton;
+    @FXML
     private Button calendarButton;
     @FXML
     private Button reservationsButton;
@@ -30,6 +32,8 @@ public class CompanyManagerController extends RoleShellController {
     private Button messagesButton;
     @FXML
     private Button reviewsButton;
+    @FXML
+    private Button myCompanyButton;
     @FXML
     private Button companySettingsButton;
 
@@ -50,15 +54,15 @@ public class CompanyManagerController extends RoleShellController {
                 ? "Managing: " + company.getName()
                 : "Managing: no company");
 
-        // Without a company there is nothing to manage - disable every
-        // company-dependent section (profile settings and logout stay available).
         boolean hasCompany = company != null;
         servicesButton.setDisable(!hasCompany);
         employeesButton.setDisable(!hasCompany);
+        timeSlotsButton.setDisable(!hasCompany);
         calendarButton.setDisable(!hasCompany);
         reservationsButton.setDisable(!hasCompany);
         messagesButton.setDisable(!hasCompany);
         reviewsButton.setDisable(!hasCompany);
+        myCompanyButton.setDisable(!hasCompany);
         companySettingsButton.setDisable(!hasCompany);
     }
 
@@ -73,23 +77,33 @@ public class CompanyManagerController extends RoleShellController {
     }
 
     @FXML
-    protected void onCalendarClick() {
-        showPlaceholder("Calendar");
+    protected void onTimeSlotsClick() throws IOException {
+        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/time-slots.fxml"));
     }
 
     @FXML
-    protected void onReservationsClick() {
-        showPlaceholder("Reservations");
+    protected void onCalendarClick() throws IOException {
+        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/schedule.fxml"));
     }
 
     @FXML
-    protected void onMessagesClick() {
-        showPlaceholder("Messages");
+    protected void onReservationsClick() throws IOException {
+        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/reservations.fxml"));
     }
 
     @FXML
-    protected void onReviewsClick() {
-        showPlaceholder("Reviews");
+    protected void onMessagesClick() throws IOException {
+        contentPane.getChildren().setAll(SceneManager.loadView("common/messages.fxml"));
+    }
+
+    @FXML
+    protected void onReviewsClick() throws IOException {
+        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/reviews.fxml"));
+    }
+
+    @FXML
+    protected void onMyCompanyClick() throws IOException {
+        contentPane.getChildren().setAll(SceneManager.loadView("common/my-company.fxml"));
     }
 
     @FXML

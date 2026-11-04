@@ -7,20 +7,11 @@ import javafx.scene.control.TextField;
 
 import java.util.function.Function;
 
-/**
- * Binds a search field to a table: typing filters the rows by a case-insensitive
- * substring match over a per-row search text (usually all displayed column values).
- */
 public final class TableSearch {
 
     private TableSearch() {
     }
 
-    /**
-     * Sets the table's items to a filtered view of {@code items} that reacts to the
-     * search field's text. The returned filter stays bound, so reloading is done by
-     * updating {@code items} (e.g. {@code items.setAll(...)}).
-     */
     public static <T> FilteredList<T> bind(TextField searchField, TableView<T> table,
                                            ObservableList<T> items, Function<T, String> rowText) {
         FilteredList<T> filtered = new FilteredList<>(items, item -> true);

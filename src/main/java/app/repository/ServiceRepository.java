@@ -13,10 +13,6 @@ public class ServiceRepository extends JpaRepository<Service> {
         super(Service.class);
     }
 
-    /**
-     * Loads all services with their company and supported species fetched, so the
-     * associations can be displayed after the EntityManager is closed.
-     */
     public List<Service> findAllWithCompanyAndSpecies() {
         EntityManager em = JpaUtil.createEntityManager();
         try {
@@ -29,10 +25,6 @@ public class ServiceRepository extends JpaRepository<Service> {
         }
     }
 
-    /**
-     * Loads the services of one company with species fetched, for the company
-     * manager's own services section.
-     */
     public List<Service> findByCompanyWithSpecies(Company company) {
         EntityManager em = JpaUtil.createEntityManager();
         try {
@@ -42,6 +34,38 @@ public class ServiceRepository extends JpaRepository<Service> {
                             Service.class)
                     .setParameter("company", company)
                     .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Service> findByCompanyWithTimeSlots(Company company) {
+        EntityManager em = JpaUtil.createEntityManager();
+        try {
+            return em.createQuery(
+                            "SELECT s FROM Service s LEFT JOIN FETCH s.timeSlots "
+                                    + "WHERE s.company = :company",
+                            Service.class)
+                    .setParameter("company", company)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public Service findByIdWithSpeciesAndPerformers(int id) {
+        EntityManager em = JpaUtil.createEntityManager();
+        try {
+            Service service = em.createQuery(
+                            "SELECT s FROM Service s LEFT JOIN FETCH s.species WHERE s.id = :id",
+                            Service.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+            em.createQuery("SELECT s FROM Service s LEFT JOIN FETCH s.performers WHERE s.id = :id",
+                            Service.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+            return service;
         } finally {
             em.close();
         }

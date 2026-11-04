@@ -13,10 +13,6 @@ public class CompanyRepository extends JpaRepository<Company> {
         super(Company.class);
     }
 
-    /**
-     * Loads all companies with their manager fetched, so the association can be
-     * displayed after the EntityManager is closed (e.g. in table views).
-     */
     public List<Company> findAllWithManager() {
         EntityManager em = JpaUtil.createEntityManager();
         try {
@@ -28,11 +24,6 @@ public class CompanyRepository extends JpaRepository<Company> {
         }
     }
 
-    /**
-     * Loads the company managed by the given user, or null if the user manages none.
-     * Services are fetched, because creating a service needs to add a reference
-     * to the company's services collection after the EntityManager is closed.
-     */
     public Company findByManager(User manager) {
         EntityManager em = JpaUtil.createEntityManager();
         try {
@@ -48,11 +39,6 @@ public class CompanyRepository extends JpaRepository<Company> {
         }
     }
 
-    /**
-     * Loads the company managed by the given user with employees fetched, for the
-     * employees section. (Employees and services cannot be fetched in the same
-     * query - Hibernate forbids fetching two bags at once.)
-     */
     public Company findByManagerWithEmployees(User manager) {
         EntityManager em = JpaUtil.createEntityManager();
         try {
@@ -68,11 +54,21 @@ public class CompanyRepository extends JpaRepository<Company> {
         }
     }
 
-    /**
-     * Clears the manager of any company managed by the given user. Needed before
-     * deleting a COMPANY_MANAGER user, otherwise the company's FK constraint
-     * blocks the delete.
-     */
+    public Company findByIdWithReviews(int id) {
+        EntityManager em = JpaUtil.createEntityManager();
+        try {
+            List<Company> companies = em
+                    .createQuery("SELECT c FROM Company c LEFT JOIN FETCH c.reviews WHERE c.id = :id",
+                            Company.class)
+                    .setParameter("id", id)
+                    .setMaxResults(1)
+                    .getResultList();
+            return companies.isEmpty() ? null : companies.get(0);
+        } finally {
+            em.close();
+        }
+    }
+
     public void removeManager(User manager) {
         EntityManager em = JpaUtil.createEntityManager();
         try {
@@ -81,6 +77,21 @@ public class CompanyRepository extends JpaRepository<Company> {
                     .setParameter("manager", manager)
                     .executeUpdate();
             em.getTransaction().commit();
+        } finally {
+            em.close();
+        }
+    }
+
+    public Company findByIdWithProfileComments(int id) {
+        EntityManager em = JpaUtil.createEntityManager();
+        try {
+            List<Company> companies = em
+                    .createQuery("SELECT c FROM Company c LEFT JOIN FETCH c.profileComments WHERE c.id = :id",
+                            Company.class)
+                    .setParameter("id", id)
+                    .setMaxResults(1)
+                    .getResultList();
+            return companies.isEmpty() ? null : companies.get(0);
         } finally {
             em.close();
         }

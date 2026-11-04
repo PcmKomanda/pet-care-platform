@@ -336,8 +336,8 @@ public class Reservation {
     }
 
     public void start() {
-        if (this.status != ReservationStatus.PENDING) {
-            throw new IllegalStateException("Reservation can only be started if it is in PENDING status.");
+        if (this.status != ReservationStatus.PENDING && this.status != ReservationStatus.CONFIRMED) {
+            throw new IllegalStateException("Reservation can only be started if it is PENDING or CONFIRMED.");
         }
         this.status = ReservationStatus.IN_PROGRESS;
         this.updatedAt = LocalDateTime.now();

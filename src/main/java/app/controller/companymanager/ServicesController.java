@@ -32,10 +32,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
-/**
- * Services section of the company manager shell - lists only the services
- * of the company the signed-in manager manages.
- */
 public class ServicesController {
 
     private static final String ALL = "All";
@@ -119,7 +115,7 @@ public class ServicesController {
                 editTarget == null ? "Add service" : "Edit service");
         form.setCompany(company);
         if (editTarget != null) {
-            form.setEditTarget(editTarget);
+            form.setEditTarget(serviceRepository.findByIdWithSpeciesAndPerformers(editTarget.getId()));
         }
         form.setOnSaved(this::reloadServices);
         stage.showAndWait();

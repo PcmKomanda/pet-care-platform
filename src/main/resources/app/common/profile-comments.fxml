@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="app.controller.common.ProfileCommentsController"
+      spacing="10.0" prefWidth="560.0" prefHeight="620.0">
+    <padding>
+        <Insets top="15.0" right="15.0" bottom="15.0" left="15.0"/>
+    </padding>
+    <Label fx:id="titleLabel" text="Comments" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+        <VBox fx:id="commentsBox" spacing="8.0"/>
+    </ScrollPane>
+    <Label text="Add a comment:"/>
+    <TextArea fx:id="newCommentArea" prefRowCount="3" wrapText="true" maxWidth="Infinity"/>
+    <HBox spacing="8.0" alignment="BOTTOM_RIGHT">
+        <Button text="Add comment" onAction="#onAddCommentClick" defaultButton="true"/>
+    </HBox>
+</VBox>

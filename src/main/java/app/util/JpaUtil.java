@@ -14,9 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 public class JpaUtil {
 
-    /** Docker unit (compose.yaml). Started automatically on application launch. */
     public static final String DOCKER_UNIT = "docker";
-    /** XAMPP unit. Start MySQL in the XAMPP control panel before launching the app. */
     public static final String XAMPP_UNIT = "xampp";
 
     private static final String PERSISTENCE_UNIT =
@@ -58,12 +56,6 @@ public class JpaUtil {
         return factory;
     }
 
-    /**
-     * Makes sure the database is up before the application continues:
-     * starts the MySQL container (only for the Docker unit, if Docker is
-     * available), waits until MySQL accepts connections and then
-     * initializes the EntityManagerFactory.
-     */
     public static void startDatabase() {
         if (DOCKER_UNIT.equals(PERSISTENCE_UNIT)) {
             startDatabaseContainer();
@@ -86,8 +78,6 @@ public class JpaUtil {
                     .start()
                     .waitFor(60, TimeUnit.SECONDS);
         } catch (IOException | InterruptedException e) {
-            // Docker is not available - the database might still run natively
-            // (e.g. XAMPP), so continue and let the connection check decide.
         }
     }
 
@@ -95,7 +85,6 @@ public class JpaUtil {
         for (int attempt = 0; attempt < 30; attempt++) {
             try (Socket socket = new Socket()) {
                 socket.connect(new InetSocketAddress("localhost", 3306), 1000);
-                // The port opens before MySQL finishes initializing - give it a moment.
                 sleep(2000);
                 return;
             } catch (IOException e) {

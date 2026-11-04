@@ -5,7 +5,13 @@ import app.enums.ServiceStatus;
 import app.enums.ServiceType;
 import app.model.Company;
 import app.model.Service;
+import app.model.User;
 import app.repository.ServiceRepository;
+import app.repository.UserRepository;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -14,16 +20,20 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.CheckBoxListCell;
+import javafx.util.Callback;
+import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-/**
- * Add/Edit service dialog of the company manager shell. The company is fixed to
- * the one the signed-in manager manages and is not editable in the form.
- */
 public class ServiceFormController {
 
     @FXML private Label formTitleLabel;
@@ -39,24 +49,49 @@ public class ServiceFormController {
     @FXML private TextField minWeightField;
     @FXML private TextField maxWeightField;
     @FXML private ComboBox<ServiceStatus> statusField;
+    @FXML private ListView<User> performersField;
 
     private final ServiceRepository serviceRepository = new ServiceRepository();
+    private final UserRepository userRepository = new UserRepository();
+
+    private final Map<Integer, BooleanProperty> performerSelection = new HashMap<>();
 
     private Company company;
     private Service editTarget;
     private Runnable onSaved;
 
-    /** The company the new service belongs to; must be set before the dialog is shown. */
     public void setCompany(Company company) {
         this.company = company;
+        loadPerformers();
     }
 
-    /** Called after a service was saved, so the opening view can refresh itself. */
+    private void loadPerformers() {
+        StringConverter<User> converter = new StringConverter<>() {
+            @Override
+            public String toString(User user) {
+                return user == null ? "" : user.getFullName();
+            }
+
+            @Override
+            public User fromString(String text) {
+                return null;
+            }
+        };
+        Callback<User, ObservableValue<Boolean>> selectedProperty =
+                user -> performerSelection.computeIfAbsent(user.getId(), id -> new SimpleBooleanProperty(false));
+        performersField.setCellFactory(CheckBoxListCell.forListView(selectedProperty, converter));
+
+        List<User> employees = userRepository.findByEmployerCompanyWithPerformedServices(company);
+        for (User employee : employees) {
+            performerSelection.put(employee.getId(), new SimpleBooleanProperty(false));
+        }
+        performersField.setItems(FXCollections.observableArrayList(employees));
+    }
+
     public void setOnSaved(Runnable onSaved) {
         this.onSaved = onSaved;
     }
 
-    /** Switches the dialog into edit mode and pre-fills the form with the service's data. */
     public void setEditTarget(Service service) {
         this.editTarget = service;
         formTitleLabel.setText("Edit service");
@@ -65,9 +100,24 @@ public class ServiceFormController {
         typeField.getSelectionModel().select(service.getType());
         durationField.setText(String.valueOf(service.getDurationMinutes()));
         setSpeciesSelected(service.getSpecies());
-        minWeightField.setText(service.getMinPetWeight().toPlainString());
-        maxWeightField.setText(service.getMaxPetWeight().toPlainString());
+        minWeightField.setText(service.getMinPetWeight() == null
+                ? "" : service.getMinPetWeight().toPlainString());
+        maxWeightField.setText(service.getMaxPetWeight() == null
+                ? "" : service.getMaxPetWeight().toPlainString());
         statusField.getSelectionModel().select(service.getStatus());
+        selectCurrentPerformers(service);
+    }
+
+    private void selectCurrentPerformers(Service service) {
+        for (User performer : service.getPerformers()) {
+            BooleanProperty selected = performerSelection.get(performer.getId());
+            if (selected == null) {
+                performerSelection.put(performer.getId(), new SimpleBooleanProperty(true));
+                performersField.getItems().add(performer);
+            } else {
+                selected.set(true);
+            }
+        }
     }
 
     @FXML public void initialize() {
@@ -85,13 +135,13 @@ public class ServiceFormController {
             }
             int duration = parseInt(durationField.getText(),
                     "Duration must be a positive integer.");
-            BigDecimal minWeight = parseBigDecimal(minWeightField.getText(),
+            BigDecimal minWeight = parseOptionalBigDecimal(minWeightField.getText(),
                     "Minimum weight must be a number.");
-            BigDecimal maxWeight = parseBigDecimal(maxWeightField.getText(),
+            BigDecimal maxWeight = parseOptionalBigDecimal(maxWeightField.getText(),
                     "Maximum weight must be a number.");
 
             if (editTarget == null) {
-                serviceRepository.save(new Service(
+                Service service = new Service(
                         nameField.getText(),
                         descriptionField.getText(),
                         typeField.getSelectionModel().getSelectedItem(),
@@ -100,7 +150,11 @@ public class ServiceFormController {
                         minWeight,
                         maxWeight,
                         statusField.getSelectionModel().getSelectedItem(),
-                        company));
+                        company);
+                for (User performer : selectedPerformers()) {
+                    performer.addPerformedService(service);
+                }
+                serviceRepository.save(service);
             } else {
                 editTarget.updateDetails(
                         nameField.getText(),
@@ -111,6 +165,7 @@ public class ServiceFormController {
                         minWeight,
                         maxWeight,
                         statusField.getSelectionModel().getSelectedItem());
+                applyPerformerChanges(editTarget);
                 serviceRepository.update(editTarget);
             }
 
@@ -128,6 +183,27 @@ public class ServiceFormController {
 
     @FXML protected void onCancelClick(ActionEvent event) {
         close(event);
+    }
+
+    private List<User> selectedPerformers() {
+        return performersField.getItems().stream()
+                .filter(user -> performerSelection.get(user.getId()).get())
+                .collect(Collectors.toList());
+    }
+
+    private void applyPerformerChanges(Service service) {
+        Set<Integer> currentIds = service.getPerformers().stream()
+                .map(User::getId)
+                .collect(Collectors.toSet());
+        for (User performer : performersField.getItems()) {
+            boolean selected = performerSelection.get(performer.getId()).get();
+            boolean isCurrent = currentIds.contains(performer.getId());
+            if (selected && !isCurrent) {
+                performer.addPerformedService(service);
+            } else if (!selected && isCurrent) {
+                performer.removePerformedService(service);
+            }
+        }
     }
 
     private List<PetSpecies> selectedSpecies() {
@@ -156,7 +232,10 @@ public class ServiceFormController {
         }
     }
 
-    private BigDecimal parseBigDecimal(String text, String errorMessage) {
+    private BigDecimal parseOptionalBigDecimal(String text, String errorMessage) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
         try {
             return new BigDecimal(text.trim());
         } catch (NumberFormatException e) {

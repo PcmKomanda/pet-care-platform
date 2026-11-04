@@ -100,7 +100,8 @@ public class Service {
         if (durationMinutes <= 0) {
             throw new IllegalArgumentException("Duration must be a positive integer.");
         }
-        if (minPetWeight.compareTo(maxPetWeight) > 0) {
+        if (minPetWeight != null && maxPetWeight != null
+                && minPetWeight.compareTo(maxPetWeight) > 0) {
             throw new IllegalArgumentException("Minimum pet weight cannot be greater than maximum pet weight.");
         }
         if (status == null) {

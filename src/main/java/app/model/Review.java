@@ -221,6 +221,11 @@ public class Review {
         this.updatedAt = LocalDateTime.now();
     }
 
+    public void activate() {
+        this.isActive = true;
+        this.updatedAt = LocalDateTime.now();
+    }
+
     void setReservationReference(Reservation reservation) {
         this.reservation = reservation;
     }

@@ -17,7 +17,6 @@ import javafx.scene.control.ToggleGroup;
 
 import java.io.IOException;
 
-
 public class LoginController {
 
     @FXML

@@ -16,6 +16,7 @@
         <VBox spacing="8.0" style="-fx-padding: 12; -fx-background-color: #f0f0f0; -fx-pref-width: 180;">
             <Label text="Pet owner" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
             <Button text="My pets" onAction="#onMyPetsClick" maxWidth="Infinity"/>
+            <Button text="Companies" onAction="#onCompaniesClick" maxWidth="Infinity"/>
             <Button text="Search services" onAction="#onSearchServicesClick" maxWidth="Infinity"/>
             <Button text="My reservations" onAction="#onReservationsClick" maxWidth="Infinity"/>
             <Button text="Messages" onAction="#onMessagesClick" maxWidth="Infinity"/>

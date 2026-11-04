@@ -9,14 +9,19 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public class ReservationsController {
 
@@ -33,6 +38,12 @@ public class ReservationsController {
     @FXML private TableColumn<Reservation, String> statusColumn;
     @FXML private TextField searchField;
     @FXML private ComboBox<String> statusFilter;
+    @FXML private Button confirmButton;
+    @FXML private Button rejectButton;
+    @FXML private Button startButton;
+    @FXML private Button completeButton;
+    @FXML private Button cancelButton;
+    @FXML private Button deleteButton;
 
     private final ReservationRepository reservationRepository = new ReservationRepository();
     private final ObservableList<Reservation> reservations = FXCollections.observableArrayList();
@@ -41,7 +52,6 @@ public class ReservationsController {
 
     @FXML public void initialize() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        // PropertyValueFactory does not support nested paths like "customer.fullName".
         customerColumn.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getCustomer() == null ? "" : cell.getValue().getCustomer().getFullName()));
         petColumn.setCellValueFactory(cell -> new SimpleStringProperty(
@@ -59,7 +69,121 @@ public class ReservationsController {
         reservationsTable.setItems(visibleReservations);
         setupFilters();
 
+        reservationsTable.getSelectionModel().selectedItemProperty().addListener((obs, old, reservation) ->
+                updateActionButtons(reservation));
+
+        reloadReservations();
+    }
+
+    private void reloadReservations() {
         reservations.setAll(reservationRepository.findAllWithDetails());
+    }
+
+    private void updateActionButtons(Reservation reservation) {
+        ReservationStatus status = reservation == null ? null : reservation.getStatus();
+        confirmButton.setDisable(status != ReservationStatus.PENDING);
+        rejectButton.setDisable(status != ReservationStatus.PENDING);
+        startButton.setDisable(status != ReservationStatus.PENDING
+                && status != ReservationStatus.CONFIRMED);
+        completeButton.setDisable(status != ReservationStatus.IN_PROGRESS);
+        cancelButton.setDisable(status == ReservationStatus.COMPLETED
+                || status == ReservationStatus.CANCELLED);
+        deleteButton.setDisable(reservation == null);
+    }
+
+    @FXML protected void onConfirmClick() {
+        Reservation selected = selectedReservation();
+        if (selected == null) return;
+        applyChange(selected, selected::confirm);
+    }
+
+    @FXML protected void onRejectClick() {
+        Reservation selected = selectedReservation();
+        if (selected == null) return;
+        String reason = askReason("Reject reservation", "Enter the rejection reason:");
+        if (reason == null) return;
+        applyChange(selected, () -> selected.reject(reason));
+    }
+
+    @FXML protected void onStartClick() {
+        Reservation selected = selectedReservation();
+        if (selected == null) return;
+        applyChange(selected, selected::start);
+    }
+
+    @FXML protected void onCompleteClick() {
+        Reservation selected = selectedReservation();
+        if (selected == null) return;
+        applyChange(selected, selected::complete);
+    }
+
+    @FXML protected void onCancelClick() {
+        Reservation selected = selectedReservation();
+        if (selected == null) return;
+        String reason = askReason("Cancel reservation", "Enter the cancellation reason:");
+        if (reason == null) return;
+        applyChange(selected, () -> selected.cancel(reason));
+    }
+
+    @FXML protected void onDeleteClick() {
+        Reservation selected = selectedReservation();
+        if (selected == null) return;
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setHeaderText("Delete reservation");
+        confirmation.setContentText("Delete reservation #" + selected.getId()
+                + " of " + selected.getCustomer().getFullName() + "? This cannot be undone.");
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            reservationRepository.delete(selected);
+            reloadReservations();
+        } catch (RuntimeException e) {
+            Alert error = new Alert(Alert.AlertType.ERROR);
+            error.setHeaderText("Reservation was not deleted");
+            error.setContentText("The reservation still has linked records (reviews, messages "
+                    + "or a service report) that must be removed first.");
+            error.showAndWait();
+        }
+    }
+
+    private Reservation selectedReservation() {
+        return reservationsTable.getSelectionModel().getSelectedItem();
+    }
+
+    private String askReason(String header, String content) {
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setHeaderText(header);
+        dialog.setContentText(content);
+        while (true) {
+            Optional<String> result = dialog.showAndWait();
+            if (result.isEmpty()) {
+                return null;
+            }
+            String reason = result.get().trim();
+            if (!reason.isEmpty()) {
+                return reason;
+            }
+            Alert error = new Alert(Alert.AlertType.ERROR);
+            error.setHeaderText(header);
+            error.setContentText("The reason cannot be empty.");
+            error.showAndWait();
+        }
+    }
+
+    private void applyChange(Reservation reservation, Runnable change) {
+        try {
+            change.run();
+            reservationRepository.update(reservation);
+            reloadReservations();
+        } catch (RuntimeException e) {
+            Alert error = new Alert(Alert.AlertType.ERROR);
+            error.setHeaderText("Reservation was not updated");
+            error.setContentText(e.getMessage());
+            error.showAndWait();
+        }
     }
 
     private void setupFilters() {

@@ -7,11 +7,14 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.ComboBoxTableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldTableCell;
 
 import java.time.LocalDateTime;
 
@@ -38,7 +41,6 @@ public class ReviewsController {
     @FXML public void initialize() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         ratingColumn.setCellValueFactory(new PropertyValueFactory<>("rating"));
-        // PropertyValueFactory does not support nested paths like "author.fullName".
         authorColumn.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getAuthor().getFullName()));
         targetColumn.setCellValueFactory(cell -> {
@@ -51,6 +53,11 @@ public class ReviewsController {
         commentColumn.setCellValueFactory(new PropertyValueFactory<>("comment"));
         activeColumn.setCellValueFactory(new PropertyValueFactory<>("isActive"));
         createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
+
+        reviewsTable.setEditable(true);
+        makeRatingColumnEditable();
+        makeCommentColumnEditable();
+        makeActiveColumnEditable();
 
         reviewsTable.setItems(visibleReviews);
         setupFilters();
@@ -83,6 +90,45 @@ public class ReviewsController {
                 (query.isEmpty() || searchText(review).contains(query))
                         && (rating == null || review.getRating() == rating)
                         && (active == null || review.getIsActive().equals(active)));
+    }
+
+    private void makeRatingColumnEditable() {
+        Integer[] ratings = {1, 2, 3, 4, 5};
+        ratingColumn.setCellFactory(ComboBoxTableCell.forTableColumn(ratings));
+        ratingColumn.setOnEditCommit(event -> commitEdit(event.getRowValue(),
+                () -> event.getRowValue().updateReview(
+                        event.getNewValue(), event.getRowValue().getComment())));
+    }
+
+    private void makeCommentColumnEditable() {
+        commentColumn.setCellFactory(TextFieldTableCell.forTableColumn());
+        commentColumn.setOnEditCommit(event -> commitEdit(event.getRowValue(),
+                () -> event.getRowValue().updateReview(
+                        event.getRowValue().getRating(), event.getNewValue())));
+    }
+
+    private void makeActiveColumnEditable() {
+        activeColumn.setCellFactory(ComboBoxTableCell.forTableColumn(true, false));
+        activeColumn.setOnEditCommit(event -> commitEdit(event.getRowValue(), () -> {
+            if (event.getNewValue()) {
+                event.getRowValue().activate();
+            } else {
+                event.getRowValue().deactivate();
+            }
+        }));
+    }
+
+    private void commitEdit(Review review, Runnable mutation) {
+        try {
+            mutation.run();
+            reviewRepository.update(review);
+        } catch (RuntimeException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setHeaderText("Change rejected");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+        reviewsTable.refresh();
     }
 
     private static String searchText(Review review) {

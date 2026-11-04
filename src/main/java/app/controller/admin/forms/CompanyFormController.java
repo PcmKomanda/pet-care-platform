@@ -32,12 +32,10 @@ public class CompanyFormController {
     private Runnable onSaved;
     private Company editTarget;
 
-    /** Called after a company was saved, so the opening view can refresh itself. */
     public void setOnSaved(Runnable onSaved) {
         this.onSaved = onSaved;
     }
 
-    /** Switches the dialog into edit mode and pre-fills the form with the company's data. */
     public void setEditTarget(Company company) {
         this.editTarget = company;
         formTitleLabel.setText("Edit company");
@@ -55,8 +53,6 @@ public class CompanyFormController {
                     .ifPresentOrElse(
                             managerField.getSelectionModel()::select,
                             () -> {
-                                // The current manager is not a COMPANY_MANAGER (role changed
-                                // after assignment) - still show him so the combo is not empty.
                                 managerField.getItems().add(manager);
                                 managerField.getSelectionModel().select(manager);
                             });
@@ -64,7 +60,6 @@ public class CompanyFormController {
     }
 
     @FXML public void initialize() {
-        // First item is null = "(none)" - lets the admin remove the manager from a company.
         managerField.getItems().add(null);
         managerField.getItems().addAll(userRepository.findAll().stream()
                 .filter(user -> user.getRole() == UserRole.COMPANY_MANAGER)
@@ -82,7 +77,6 @@ public class CompanyFormController {
             }
         };
         managerField.setConverter(converter);
-        // Without a cell factory the popup would render raw "app.model.User@...".
         managerField.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(User user, boolean empty) {

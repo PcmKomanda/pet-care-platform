@@ -49,18 +49,6 @@ public class UsersController {
     private final CompanyRepository companyRepository = new CompanyRepository();
     private final ObservableList<User> users = FXCollections.observableArrayList();
     private final FilteredList<User> visibleUsers = new FilteredList<>(users, user -> true);
-//
-//    private static final StringConverter<UserRole> ROLE_CONVERTER = new StringConverter<>() {
-//        @Override
-//        public String toString(UserRole role) {
-//            return role == null ? "" : role.toString().replace('_', ' ').toLowerCase();
-//        }
-//
-//        @Override
-//        public UserRole fromString(String text) {
-//            return UserRole.valueOf(text.replace(' ', '_').toUpperCase());
-//        }
-//    };
 
     @FXML public void initialize() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -218,8 +206,6 @@ public class UsersController {
         }
 
         try {
-            // If the user manages a company, detach him from it first - otherwise
-            // the company's FK constraint blocks the delete.
             companyRepository.removeManager(selected);
             userRepository.delete(selected);
             reloadUsers();

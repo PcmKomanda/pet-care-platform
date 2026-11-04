@@ -32,5 +32,6 @@
     <TextField fx:id="emailField" promptText="Email"/>
 
     <Button fx:id="saveButton" text="Save company" onAction="#onSaveClick"/>
+    <Button text="View comments" onAction="#onCommentsClick"/>
     <Label fx:id="saveMessageLabel"/>
 </VBox>

@@ -1,21 +1,29 @@
 package app.controller.admin;
 
+import app.controller.companymanager.forms.ServiceFormController;
 import app.enums.PetSpecies;
 import app.enums.ServiceStatus;
 import app.enums.ServiceType;
 import app.model.Service;
 import app.repository.ServiceRepository;
+import app.util.SceneManager;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
@@ -41,6 +49,8 @@ public class ServicesController {
     @FXML private ComboBox<String> typeFilter;
     @FXML private ComboBox<String> speciesFilter;
     @FXML private ComboBox<String> statusFilter;
+    @FXML private Button editButton;
+    @FXML private Button deleteButton;
 
     private final ServiceRepository serviceRepository = new ServiceRepository();
     private final ObservableList<Service> services = FXCollections.observableArrayList();
@@ -58,7 +68,6 @@ public class ServicesController {
                 .collect(Collectors.joining(", "))));
         minWeightColumn.setCellValueFactory(new PropertyValueFactory<>("minPetWeight"));
         maxWeightColumn.setCellValueFactory(new PropertyValueFactory<>("maxPetWeight"));
-        // PropertyValueFactory does not support nested paths like "company.name".
         companyColumn.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getCompany() == null ? "" : cell.getValue().getCompany().getName()));
         statusColumn.setCellValueFactory(cell ->
@@ -69,7 +78,53 @@ public class ServicesController {
         servicesTable.setItems(visibleServices);
         setupFilters();
 
+        servicesTable.getSelectionModel().selectedItemProperty().addListener((obs, old, service) -> {
+            editButton.setDisable(service == null);
+            deleteButton.setDisable(service == null);
+        });
+
+        reloadServices();
+    }
+
+    private void reloadServices() {
         services.setAll(serviceRepository.findAllWithCompanyAndSpecies());
+    }
+
+    @FXML protected void onEditClick() throws IOException {
+        Service selected = servicesTable.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        Stage stage = new Stage();
+        stage.initModality(Modality.APPLICATION_MODAL);
+        ServiceFormController form = SceneManager.switchScene(stage, "company-manager/forms/service.fxml",
+                "Edit service");
+        form.setCompany(selected.getCompany());
+        form.setEditTarget(serviceRepository.findByIdWithSpeciesAndPerformers(selected.getId()));
+        form.setOnSaved(this::reloadServices);
+        stage.showAndWait();
+    }
+
+    @FXML protected void onDeleteClick() {
+        Service selected = servicesTable.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setHeaderText("Delete service");
+        confirmation.setContentText("Delete service \"" + selected.getName()
+                + "\"? This cannot be undone.");
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            serviceRepository.delete(selected);
+            reloadServices();
+        } catch (RuntimeException e) {
+            Alert error = new Alert(Alert.AlertType.ERROR);
+            error.setHeaderText("Service was not deleted");
+            error.setContentText("The service still has reservations that must be removed first.");
+            error.showAndWait();
+        }
     }
 
     private void setupFilters() {

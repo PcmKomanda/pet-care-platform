@@ -12,11 +12,6 @@ import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
 
-/**
- * Base controller for the role shell views (sidebar + content area).
- * Implemented sections load their sub-view via {@link #showSection(String)};
- * sections without a screen yet fall back to {@link #showPlaceholder(String)}.
- */
 public abstract class RoleShellController {
 
     @FXML

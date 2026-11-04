@@ -27,4 +27,14 @@ module app {
     opens app.controller.companymanager to javafx.fxml, javafx.graphics;
     exports app.controller.companymanager.forms;
     opens app.controller.companymanager.forms to javafx.fxml, javafx.graphics;
+    exports app.controller.petowner;
+    opens app.controller.petowner to javafx.fxml, javafx.graphics;
+    exports app.controller.petowner.forms;
+    opens app.controller.petowner.forms to javafx.fxml, javafx.graphics;
+    exports app.controller.common;
+    opens app.controller.common to javafx.fxml, javafx.graphics;
+    exports app.controller.caretaker;
+    opens app.controller.caretaker to javafx.fxml, javafx.graphics;
+    exports app.controller.caretaker.forms;
+    opens app.controller.caretaker.forms to javafx.fxml, javafx.graphics;
 }

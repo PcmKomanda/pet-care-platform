@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="app.controller.companymanager.ReviewsController">
+    <padding>
+        <Insets top="10.0" right="10.0" bottom="10.0" left="10.0"/>
+    </padding>
+    <top>
+        <VBox spacing="8.0" style="-fx-padding: 0 0 10 0;">
+            <Label text="Reviews" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <HBox spacing="8.0" alignment="CENTER_LEFT">
+                <Label text="Search:"/>
+                <TextField fx:id="searchField" promptText="Search..." HBox.hgrow="ALWAYS"/>
+                <Label text="Rating:"/>
+                <ComboBox fx:id="ratingFilter"/>
+                <Label text="Active:"/>
+                <ComboBox fx:id="activeFilter"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="reviewsTable">
+            <columns>
+                <TableColumn fx:id="idColumn" text="ID"/>
+                <TableColumn fx:id="authorColumn" text="Author"/>
+                <TableColumn fx:id="ratingColumn" text="Rating"/>
+                <TableColumn fx:id="targetColumn" text="Target"/>
+                <TableColumn fx:id="reservationColumn" text="Reservation"/>
+                <TableColumn fx:id="commentColumn" text="Comment"/>
+                <TableColumn fx:id="activeColumn" text="Active"/>
+                <TableColumn fx:id="createdAtColumn" text="Created"/>
+            </columns>
+        </TableView>
+    </center>
+</BorderPane>

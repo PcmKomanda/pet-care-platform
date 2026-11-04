@@ -23,7 +23,6 @@ public final class PasswordHasher {
         try {
             return BCrypt.checkpw(rawPassword, passwordHash);
         } catch (IllegalArgumentException e) {
-            // Stored value is not a valid BCrypt hash (e.g. legacy plaintext data).
             return false;
         }
     }

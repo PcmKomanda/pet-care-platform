@@ -5,12 +5,6 @@ import jakarta.persistence.EntityManager;
 
 import java.util.List;
 
-/**
- * Base class for per-entity repositories: provides the common CRUD operations
- * shared by every entity. Domain-specific queries belong in the subclasses.
- *
- * @param <T> the JPA entity type
- */
 public abstract class JpaRepository<T> {
 
     private final Class<T> entityClass;

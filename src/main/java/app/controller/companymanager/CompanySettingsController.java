@@ -1,19 +1,21 @@
 package app.controller.companymanager;
 
+import app.controller.common.ProfileCommentsController;
 import app.model.Company;
 import app.model.User;
 import app.repository.CompanyRepository;
+import app.util.SceneManager;
 import app.util.Session;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
-/**
- * Section of the company manager shell where the manager can edit
- * the details of the company he manages. Loaded only for COMPANY_MANAGER users.
- */
+import java.io.IOException;
+
 public class CompanySettingsController {
 
     @FXML
@@ -40,7 +42,6 @@ public class CompanySettingsController {
     private Company company;
     private Runnable onSaved;
 
-    /** Called after the company was saved, so the opening shell can refresh itself. */
     public void setOnSaved(Runnable onSaved) {
         this.onSaved = onSaved;
     }
@@ -60,6 +61,19 @@ public class CompanySettingsController {
         cityField.setText(company.getCity());
         phoneField.setText(company.getPhoneNumber());
         emailField.setText(company.getEmail());
+    }
+
+    @FXML
+    protected void onCommentsClick() throws IOException {
+        if (company == null) {
+            return;
+        }
+        Stage stage = new Stage();
+        stage.initModality(Modality.APPLICATION_MODAL);
+        ProfileCommentsController view = SceneManager.switchScene(stage,
+                "common/profile-comments.fxml", "Company comments");
+        view.setCompany(company);
+        stage.showAndWait();
     }
 
     @FXML

@@ -18,10 +18,12 @@
             <Label fx:id="managedCompanyLabel" style="-fx-font-size: 12px; -fx-text-fill: #666666;" wrapText="true"/>
             <Button fx:id="servicesButton" text="Services" onAction="#onServicesClick" maxWidth="Infinity"/>
             <Button fx:id="employeesButton" text="Employees" onAction="#onEmployeesClick" maxWidth="Infinity"/>
-            <Button fx:id="calendarButton" text="Calendar" onAction="#onCalendarClick" maxWidth="Infinity"/>
+            <Button fx:id="timeSlotsButton" text="Time slots" onAction="#onTimeSlotsClick" maxWidth="Infinity"/>
+            <Button fx:id="calendarButton" text="Schedule" onAction="#onCalendarClick" maxWidth="Infinity"/>
             <Button fx:id="reservationsButton" text="Reservations" onAction="#onReservationsClick" maxWidth="Infinity"/>
             <Button fx:id="messagesButton" text="Messages" onAction="#onMessagesClick" maxWidth="Infinity"/>
             <Button fx:id="reviewsButton" text="Reviews" onAction="#onReviewsClick" maxWidth="Infinity"/>
+            <Button fx:id="myCompanyButton" text="My company" onAction="#onMyCompanyClick" maxWidth="Infinity"/>
             <Button fx:id="companySettingsButton" text="Company settings" onAction="#onCompanySettingsClick" maxWidth="Infinity"/>
             <Button text="Settings" onAction="#onSettingsClick" maxWidth="Infinity"/>
             <Button text="Logout" onAction="#onLogout" maxWidth="Infinity"/>

@@ -50,7 +50,6 @@ public class CompaniesController {
         addressColumn.setCellValueFactory(new PropertyValueFactory<>("address"));
         phoneColumn.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
         emailColumn.setCellValueFactory(new PropertyValueFactory<>("email"));
-        // PropertyValueFactory does not support nested paths like "manager.fullName".
         managerColumn.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getManager() == null ? "" : cell.getValue().getManager().getFullName()));
         createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));

@@ -1,6 +1,7 @@
 package app.controller.companymanager;
 
 import app.controller.companymanager.forms.EmployeeFormController;
+import app.controller.common.ProfileCommentsController;
 import app.model.Company;
 import app.model.User;
 import app.repository.CompanyRepository;
@@ -23,10 +24,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/**
- * Employees section of the company manager shell - lists the CARETAKER accounts
- * of the company the signed-in manager manages.
- */
 public class EmployeesController {
 
     @FXML private TableView<User> employeesTable;
@@ -39,6 +36,7 @@ public class EmployeesController {
     @FXML private TextField searchField;
     @FXML private Button editButton;
     @FXML private Button deleteButton;
+    @FXML private Button commentsButton;
 
     private final UserRepository userRepository = new UserRepository();
     private final CompanyRepository companyRepository = new CompanyRepository();
@@ -61,11 +59,10 @@ public class EmployeesController {
         employeesTable.getSelectionModel().selectedItemProperty().addListener((obs, old, user) -> {
             editButton.setDisable(user == null);
             deleteButton.setDisable(user == null);
+            commentsButton.setDisable(user == null);
         });
 
         User user = Session.getCurrentUser();
-        // Employees are fetched with the company, so the Add form can attach
-        // a new account to the company's employee list after the EM closes.
         company = user == null ? null : companyRepository.findByManagerWithEmployees(user);
         reloadEmployees();
     }
@@ -109,6 +106,18 @@ public class EmployeesController {
             form.setEditTarget(editTarget);
         }
         form.setOnSaved(this::reloadEmployees);
+        stage.showAndWait();
+    }
+
+    @FXML protected void onCommentsClick() throws IOException {
+        User selected = employeesTable.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+
+        Stage stage = new Stage();
+        stage.initModality(Modality.APPLICATION_MODAL);
+        ProfileCommentsController view = SceneManager.switchScene(stage,
+                "common/profile-comments.fxml", "Employee comments");
+        view.setProfileOwner(selected);
         stage.showAndWait();
     }
 

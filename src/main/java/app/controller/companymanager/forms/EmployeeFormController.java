@@ -15,11 +15,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/**
- * Add/Edit employee dialog of the company manager shell. An employee is a
- * CARETAKER account whose employer is the manager's company - the role and
- * company are fixed and not editable in the form.
- */
 public class EmployeeFormController {
 
     @FXML private Label formTitleLabel;
@@ -36,17 +31,14 @@ public class EmployeeFormController {
     private User editTarget;
     private Runnable onSaved;
 
-    /** The company the new employee belongs to; must be set before the dialog is shown. */
     public void setCompany(Company company) {
         this.company = company;
     }
 
-    /** Called after an employee was saved, so the opening view can refresh itself. */
     public void setOnSaved(Runnable onSaved) {
         this.onSaved = onSaved;
     }
 
-    /** Switches the dialog into edit mode and pre-fills the form with the employee's data. */
     public void setEditTarget(User user) {
         this.editTarget = user;
         formTitleLabel.setText("Edit employee");
