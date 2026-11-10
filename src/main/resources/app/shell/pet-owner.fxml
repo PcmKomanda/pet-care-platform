@@ -1,38 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="app.controller.shell.PetOwnerController"
             prefWidth="800.0" prefHeight="500.0">
-    <left>
-        <VBox spacing="8.0" style="-fx-padding: 12; -fx-background-color: #f0f0f0; -fx-pref-width: 180;">
+    <top>
+        <HBox spacing="10.0" style="-fx-padding: 10 12; -fx-background-color: #f0f0f0; -fx-alignment: center-left;">
             <Label text="Pet owner" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-            <Button text="My pets" onAction="#onMyPetsClick" maxWidth="Infinity"/>
-            <Button text="Companies" onAction="#onCompaniesClick" maxWidth="Infinity"/>
-            <Button text="Search services" onAction="#onSearchServicesClick" maxWidth="Infinity"/>
-            <Button text="My reservations" onAction="#onReservationsClick" maxWidth="Infinity"/>
-            <Button text="Messages" onAction="#onMessagesClick" maxWidth="Infinity"/>
-            <Button text="Reviews" onAction="#onReviewsClick" maxWidth="Infinity"/>
-                       <Button text="Settings" onAction="#onSettingsClick" maxWidth="Infinity"/>
-            <Button text="Logout" onAction="#onLogout" maxWidth="Infinity"/>
-            <Region VBox.vgrow="ALWAYS"/>
+            <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="signedInLabel" text="Signed in as:" style="-fx-font-size: 11px; -fx-text-fill: #666666;"/>
-        </VBox>
-    </left>
+            <Button text="Logout" onAction="#onLogout"/>
+        </HBox>
+    </top>
     <center>
-        <StackPane fx:id="contentPane">
-            <padding>
-                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-            </padding>
-            <Label fx:id="sectionLabel" text="Select a section" style="-fx-font-size: 18px;"/>
-        </StackPane>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <tabs>
+                <Tab fx:id="myPetsTab" text="My pets"/>
+                <Tab fx:id="companiesTab" text="Companies"/>
+                <Tab fx:id="searchServicesTab" text="Search services"/>
+                <Tab fx:id="reservationsTab" text="My reservations"/>
+                <Tab fx:id="messagesTab" text="Messages"/>
+                <Tab fx:id="reviewsTab" text="Reviews"/>
+                <Tab fx:id="settingsTab" text="Settings"/>
+            </tabs>
+        </TabPane>
     </center>
 </BorderPane>

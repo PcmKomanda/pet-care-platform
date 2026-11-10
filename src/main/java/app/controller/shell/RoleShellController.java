@@ -5,18 +5,17 @@ import app.util.SceneManager;
 import app.util.Session;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
 import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 
 public abstract class RoleShellController {
 
-    @FXML
-    protected StackPane contentPane;
-    @FXML
-    protected Label sectionLabel;
     @FXML
     protected Label signedInLabel;
 
@@ -25,21 +24,43 @@ public abstract class RoleShellController {
         refreshSignedInLabel();
     }
 
-    protected void showSection(String fxmlFile) throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView(fxmlFile));
+    protected void bindSectionTab(Tab tab, String fxmlFile) {
+        bindSectionTab(tab, () -> SceneManager.loadView(fxmlFile));
     }
 
-    protected void showPlaceholder(String section) {
-        contentPane.getChildren().setAll(sectionLabel);
-        sectionLabel.setText(section);
+    protected void bindSettingsTab(Tab tab) {
+        bindSectionTab(tab, () -> {
+            FXMLLoader loader = SceneManager.loaderFor("settings.fxml");
+            Parent root = loader.load();
+            loader.<SettingsController>getController().setOnProfileSaved(this::refreshSignedInLabel);
+            return root;
+        });
     }
 
-    @FXML
-    protected void onSettingsClick() throws IOException {
-        FXMLLoader loader = SceneManager.loaderFor("settings.fxml");
-        Parent root = loader.load();
-        loader.<SettingsController>getController().setOnProfileSaved(this::refreshSignedInLabel);
-        contentPane.getChildren().setAll(root);
+    protected void bindSectionTab(Tab tab, SectionLoader loader) {
+        tab.selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+            if (isSelected) {
+                loadTabContent(tab, loader);
+            }
+        });
+        if (tab.isSelected() && !tab.isDisable()) {
+            loadTabContent(tab, loader);
+        }
+    }
+
+    @FunctionalInterface
+    protected interface SectionLoader {
+        Parent load() throws IOException;
+    }
+
+    private void loadTabContent(Tab tab, SectionLoader loader) {
+        try {
+            StackPane pane = new StackPane(loader.load());
+            pane.setPadding(new Insets(20.0));
+            tab.setContent(pane);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private void refreshSignedInLabel() {

@@ -1,38 +1,35 @@
 package app.controller.shell;
 
 import javafx.fxml.FXML;
-
-import java.io.IOException;
+import javafx.scene.control.Tab;
 
 public class AdminController extends RoleShellController {
 
     @FXML
-    protected void onUsersClick() throws IOException {
-        showSection("admin/views/users.fxml");
-    }
+    private Tab usersTab;
+    @FXML
+    private Tab companiesTab;
+    @FXML
+    private Tab servicesTab;
+    @FXML
+    private Tab reservationsTab;
+    @FXML
+    private Tab reviewsTab;
+    @FXML
+    private Tab commentsTab;
+    @FXML
+    private Tab settingsTab;
 
     @FXML
-    protected void onCompaniesClick() throws IOException {
-        showSection("admin/views/companies.fxml");
-    }
-
-    @FXML
-    protected void onServicesClick() throws IOException {
-        showSection("admin/views/services.fxml");
-    }
-
-    @FXML
-    protected void onReservationsClick() throws IOException {
-        showSection("admin/views/reservations.fxml");
-    }
-
-    @FXML
-    protected void onReviewsClick() throws IOException {
-        showSection("admin/views/reviews.fxml");
-    }
-
-    @FXML
-    protected void onCommentsClick() throws IOException {
-        showSection("admin/views/comments.fxml");
+    @Override
+    public void initialize() {
+        super.initialize();
+        bindSectionTab(usersTab, "admin/views/users.fxml");
+        bindSectionTab(companiesTab, "admin/views/companies.fxml");
+        bindSectionTab(servicesTab, "admin/views/services.fxml");
+        bindSectionTab(reservationsTab, "admin/views/reservations.fxml");
+        bindSectionTab(reviewsTab, "admin/views/reviews.fxml");
+        bindSectionTab(commentsTab, "admin/views/comments.fxml");
+        bindSettingsTab(settingsTab);
     }
 }

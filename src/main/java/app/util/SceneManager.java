@@ -20,11 +20,11 @@ public final class SceneManager {
         primaryStage = stage;
     }
 
-    public static <T> T switchScene(String fxmlFile, String title) throws IOException {
+    public static <T> void switchScene(String fxmlFile, String title) throws IOException {
         if (primaryStage == null) {
             throw new IllegalStateException("Primary stage has not been set.");
         }
-        return switchScene(primaryStage, fxmlFile, title);
+        switchScene(primaryStage, fxmlFile, title);
     }
 
     public static <T> T switchScene(Stage stage, String fxmlFile, String title) throws IOException {

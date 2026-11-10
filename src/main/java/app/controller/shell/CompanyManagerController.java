@@ -8,107 +8,74 @@ import app.util.Session;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 
-import java.io.IOException;
+import java.util.List;
 
 public class CompanyManagerController extends RoleShellController {
 
     @FXML
+    private TabPane tabPane;
+    @FXML
     private Label managedCompanyLabel;
     @FXML
-    private Button servicesButton;
+    private Tab servicesTab;
     @FXML
-    private Button employeesButton;
+    private Tab employeesTab;
     @FXML
-    private Button timeSlotsButton;
+    private Tab timeSlotsTab;
     @FXML
-    private Button calendarButton;
+    private Tab calendarTab;
     @FXML
-    private Button reservationsButton;
+    private Tab reservationsTab;
     @FXML
-    private Button messagesButton;
+    private Tab messagesTab;
     @FXML
-    private Button reviewsButton;
+    private Tab reviewsTab;
     @FXML
-    private Button myCompanyButton;
+    private Tab myCompanyTab;
     @FXML
-    private Button companySettingsButton;
+    private Tab companySettingsTab;
+    @FXML
+    private Tab settingsTab;
 
     @FXML
     @Override
     public void initialize() {
         super.initialize();
         refreshManagedCompanyLabel();
+        bindSectionTab(servicesTab, "company-manager/views/services.fxml");
+        bindSectionTab(employeesTab, "company-manager/views/employees.fxml");
+        bindSectionTab(timeSlotsTab, "company-manager/views/time-slots.fxml");
+        bindSectionTab(calendarTab, "company-manager/views/schedule.fxml");
+        bindSectionTab(reservationsTab, "company-manager/views/reservations.fxml");
+        bindSectionTab(messagesTab, "common/messages.fxml");
+        bindSectionTab(reviewsTab, "company-manager/views/reviews.fxml");
+        bindSectionTab(myCompanyTab, "common/my-company.fxml");
+        bindSectionTab(companySettingsTab, () -> {
+            FXMLLoader loader = SceneManager.loaderFor("company-manager/views/company-settings.fxml");
+            Parent root = loader.load();
+            loader.<CompanySettingsController>getController().setOnSaved(this::refreshManagedCompanyLabel);
+            return root;
+        });
+        bindSettingsTab(settingsTab);
     }
 
     private void refreshManagedCompanyLabel() {
-        if (managedCompanyLabel == null) {
-            return;
-        }
         Company company = new CompanyRepository().findByManager(Session.requireUser());
         managedCompanyLabel.setText(company != null
                 ? "Managing: " + company.getName()
                 : "Managing: no company");
 
-        boolean hasCompany = company != null;
-        servicesButton.setDisable(!hasCompany);
-        employeesButton.setDisable(!hasCompany);
-        timeSlotsButton.setDisable(!hasCompany);
-        calendarButton.setDisable(!hasCompany);
-        reservationsButton.setDisable(!hasCompany);
-        messagesButton.setDisable(!hasCompany);
-        reviewsButton.setDisable(!hasCompany);
-        myCompanyButton.setDisable(!hasCompany);
-        companySettingsButton.setDisable(!hasCompany);
-    }
+        List<Tab> companyTabs = List.of(servicesTab, employeesTab, timeSlotsTab, calendarTab,
+                reservationsTab, messagesTab, reviewsTab, myCompanyTab, companySettingsTab);
+        companyTabs.forEach(tab -> tab.setDisable(company == null));
 
-    @FXML
-    protected void onServicesClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/services.fxml"));
-    }
-
-    @FXML
-    protected void onEmployeesClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/employees.fxml"));
-    }
-
-    @FXML
-    protected void onTimeSlotsClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/time-slots.fxml"));
-    }
-
-    @FXML
-    protected void onCalendarClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/schedule.fxml"));
-    }
-
-    @FXML
-    protected void onReservationsClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/reservations.fxml"));
-    }
-
-    @FXML
-    protected void onMessagesClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("common/messages.fxml"));
-    }
-
-    @FXML
-    protected void onReviewsClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("company-manager/views/reviews.fxml"));
-    }
-
-    @FXML
-    protected void onMyCompanyClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("common/my-company.fxml"));
-    }
-
-    @FXML
-    protected void onCompanySettingsClick() throws IOException {
-        FXMLLoader loader = SceneManager.loaderFor("company-manager/views/company-settings.fxml");
-        Parent root = loader.load();
-        loader.<CompanySettingsController>getController().setOnSaved(this::refreshManagedCompanyLabel);
-        contentPane.getChildren().setAll(root);
+        Tab selected = tabPane.getSelectionModel().getSelectedItem();
+        if (selected != null && selected.isDisable()) {
+            tabPane.getSelectionModel().select(settingsTab);
+        }
     }
 }

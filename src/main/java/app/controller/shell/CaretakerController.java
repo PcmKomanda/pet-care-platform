@@ -1,29 +1,29 @@
 package app.controller.shell;
 
-import app.util.SceneManager;
 import javafx.fxml.FXML;
-
-import java.io.IOException;
+import javafx.scene.control.Tab;
 
 public class CaretakerController extends RoleShellController {
 
     @FXML
-    protected void onCompanyClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("common/my-company.fxml"));
-    }
+    private Tab scheduleTab;
+    @FXML
+    private Tab reservationsTab;
+    @FXML
+    private Tab companyTab;
+    @FXML
+    private Tab messagesTab;
+    @FXML
+    private Tab settingsTab;
 
     @FXML
-    protected void onScheduleClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("caretaker/views/my-schedule.fxml"));
-    }
-
-    @FXML
-    protected void onReservationsClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("caretaker/views/assigned-reservations.fxml"));
-    }
-
-    @FXML
-    protected void onMessagesClick() throws IOException {
-        contentPane.getChildren().setAll(SceneManager.loadView("common/messages.fxml"));
+    @Override
+    public void initialize() {
+        super.initialize();
+        bindSectionTab(scheduleTab, "caretaker/views/my-schedule.fxml");
+        bindSectionTab(reservationsTab, "caretaker/views/assigned-reservations.fxml");
+        bindSectionTab(companyTab, "common/my-company.fxml");
+        bindSectionTab(messagesTab, "common/messages.fxml");
+        bindSettingsTab(settingsTab);
     }
 }
