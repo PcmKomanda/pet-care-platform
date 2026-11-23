@@ -17,8 +17,6 @@ public class AdminController extends RoleShellController {
     private Tab reviewsTab;
     @FXML
     private Tab commentsTab;
-    @FXML
-    private Tab settingsTab;
 
     @FXML
     @Override
@@ -30,6 +28,5 @@ public class AdminController extends RoleShellController {
         bindSectionTab(reservationsTab, "admin/views/reservations.fxml");
         bindSectionTab(reviewsTab, "admin/views/reviews.fxml");
         bindSectionTab(commentsTab, "admin/views/comments.fxml");
-        bindSettingsTab(settingsTab);
     }
 }

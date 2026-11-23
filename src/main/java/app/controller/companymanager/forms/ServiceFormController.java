@@ -47,6 +47,7 @@ public class ServiceFormController extends FormController {
     @FXML private CheckBox catBox;
     @FXML private CheckBox birdBox;
     @FXML private CheckBox rabbitBox;
+    @FXML private CheckBox fishBox;
     @FXML private CheckBox otherBox;
     @FXML private TextField minWeightField;
     @FXML private TextField maxWeightField;
@@ -196,6 +197,7 @@ public class ServiceFormController extends FormController {
         if (catBox.isSelected()) species.add(PetSpecies.CAT);
         if (birdBox.isSelected()) species.add(PetSpecies.BIRD);
         if (rabbitBox.isSelected()) species.add(PetSpecies.RABBIT);
+        if (fishBox.isSelected()) species.add(PetSpecies.FISH);
         if (otherBox.isSelected()) species.add(PetSpecies.OTHER);
         return species;
     }
@@ -205,6 +207,7 @@ public class ServiceFormController extends FormController {
         catBox.setSelected(species.contains(PetSpecies.CAT));
         birdBox.setSelected(species.contains(PetSpecies.BIRD));
         rabbitBox.setSelected(species.contains(PetSpecies.RABBIT));
+        fishBox.setSelected(species.contains(PetSpecies.FISH));
         otherBox.setSelected(species.contains(PetSpecies.OTHER));
     }
 }

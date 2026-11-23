@@ -41,6 +41,7 @@
             <CheckBox fx:id="catBox" text="CAT"/>
             <CheckBox fx:id="birdBox" text="BIRD"/>
             <CheckBox fx:id="rabbitBox" text="RABBIT"/>
+            <CheckBox fx:id="fishBox" text="FISH"/>
             <CheckBox fx:id="otherBox" text="OTHER"/>
         </HBox>
 

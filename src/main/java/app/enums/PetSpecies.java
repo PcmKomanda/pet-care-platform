@@ -5,5 +5,6 @@ public enum PetSpecies {
     CAT,
     BIRD,
     RABBIT,
+    FISH,
     OTHER
 }

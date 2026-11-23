@@ -61,6 +61,9 @@ public class PetFormController extends FormController {
                 throw new IllegalArgumentException("Name cannot be empty.");
             }
             String description = FormParsing.textOrNull(descriptionField);
+            if (breedField.getText() == null) {
+                throw new IllegalArgumentException("Breed cannot be empty.");
+            }
             String breed = FormParsing.textOrNull(breedField);
             LocalDate birthDate = birthDateField.getValue();
             if (birthDate == null) {

@@ -9,12 +9,6 @@ public class CaretakerController extends RoleShellController {
     private Tab scheduleTab;
     @FXML
     private Tab reservationsTab;
-    @FXML
-    private Tab companyTab;
-    @FXML
-    private Tab messagesTab;
-    @FXML
-    private Tab settingsTab;
 
     @FXML
     @Override
@@ -22,8 +16,5 @@ public class CaretakerController extends RoleShellController {
         super.initialize();
         bindSectionTab(scheduleTab, "caretaker/views/my-schedule.fxml");
         bindSectionTab(reservationsTab, "caretaker/views/assigned-reservations.fxml");
-        bindSectionTab(companyTab, "common/my-company.fxml");
-        bindSectionTab(messagesTab, "common/messages.fxml");
-        bindSettingsTab(settingsTab);
     }
 }

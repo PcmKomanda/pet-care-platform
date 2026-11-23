@@ -14,11 +14,7 @@ public class PetOwnerController extends RoleShellController {
     @FXML
     private Tab reservationsTab;
     @FXML
-    private Tab messagesTab;
-    @FXML
     private Tab reviewsTab;
-    @FXML
-    private Tab settingsTab;
 
     @FXML
     @Override
@@ -28,8 +24,6 @@ public class PetOwnerController extends RoleShellController {
         bindSectionTab(companiesTab, "pet-owner/views/companies.fxml");
         bindSectionTab(searchServicesTab, "pet-owner/views/search-services.fxml");
         bindSectionTab(reservationsTab, "pet-owner/views/my-reservations.fxml");
-        bindSectionTab(messagesTab, "common/messages.fxml");
         bindSectionTab(reviewsTab, "pet-owner/views/reviews.fxml");
-        bindSettingsTab(settingsTab);
     }
 }

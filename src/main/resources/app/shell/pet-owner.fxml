@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -17,20 +18,24 @@
             <Label text="Pet owner" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="signedInLabel" text="Signed in as:" style="-fx-font-size: 11px; -fx-text-fill: #666666;"/>
+            <Button fx:id="backButton" text="Back" onAction="#onBackClick" visible="false" managed="false"/>
+            <Button text="Messages" onAction="#onMessagesClick"/>
+            <Button text="Settings" onAction="#onSettingsClick"/>
             <Button text="Logout" onAction="#onLogout"/>
         </HBox>
     </top>
     <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE">
-            <tabs>
-                <Tab fx:id="myPetsTab" text="My pets"/>
-                <Tab fx:id="companiesTab" text="Companies"/>
-                <Tab fx:id="searchServicesTab" text="Search services"/>
-                <Tab fx:id="reservationsTab" text="My reservations"/>
-                <Tab fx:id="messagesTab" text="Messages"/>
-                <Tab fx:id="reviewsTab" text="Reviews"/>
-                <Tab fx:id="settingsTab" text="Settings"/>
-            </tabs>
-        </TabPane>
+        <StackPane>
+            <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+                <tabs>
+                    <Tab fx:id="myPetsTab" text="My pets"/>
+                    <Tab fx:id="companiesTab" text="Companies"/>
+                    <Tab fx:id="searchServicesTab" text="Search services"/>
+                    <Tab fx:id="reservationsTab" text="My reservations"/>
+                    <Tab fx:id="reviewsTab" text="Reviews"/>
+                </tabs>
+            </TabPane>
+            <StackPane fx:id="sharedPane" visible="false" managed="false"/>
+        </StackPane>
     </center>
 </BorderPane>
