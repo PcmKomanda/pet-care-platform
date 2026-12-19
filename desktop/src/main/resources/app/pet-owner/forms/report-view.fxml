@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="app.controller.petowner.forms.ReportViewController"
+      spacing="10.0" prefWidth="460.0" prefHeight="480.0">
+    <padding>
+        <Insets top="15.0" right="15.0" bottom="15.0" left="15.0"/>
+    </padding>
+    <Label text="Service report" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox spacing="12.0" minWidth="400.0">
+            <VBox spacing="2.0">
+                <Label text="Actual start" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+                <Label fx:id="actualStartLabel" style="-fx-font-weight: bold;" wrapText="true"
+                       maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="2.0">
+                <Label text="Actual end" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+                <Label fx:id="actualEndLabel" style="-fx-font-weight: bold;" wrapText="true"
+                       maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="2.0">
+                <Label text="Activity description" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+                <Label fx:id="activityLabel" style="-fx-font-weight: bold;" wrapText="true"
+                       maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="2.0">
+                <Label text="Distance walked" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+                <Label fx:id="distanceLabel" style="-fx-font-weight: bold;" wrapText="true"
+                       maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="2.0">
+                <Label text="Pet was fed" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+                <Label fx:id="petFedLabel" style="-fx-font-weight: bold;" wrapText="true"
+                       maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="2.0">
+                <Label text="Incident report" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+                <Label fx:id="incidentLabel" style="-fx-font-weight: bold;" wrapText="true"
+                       maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="2.0">
+                <Label text="Pet behavior notes" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+                <Label fx:id="behaviorLabel" style="-fx-font-weight: bold;" wrapText="true"
+                       maxWidth="Infinity"/>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+    <HBox spacing="8.0" alignment="BOTTOM_RIGHT">
+        <Button text="Close" onAction="#onCloseClick" defaultButton="true"/>
+    </HBox>
+</VBox>

@@ -1,0 +1,72 @@
+@startuml Sequence - reservation booking
+
+' Rezervacijos sukurimas: Android klientas -> REST API -> MySQL
+' Kursinis projektas, 2025
+
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #334155
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #F8FAFC
+  ParticipantFontSize 12
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #F1F5F9
+  GroupBorderColor #94A3B8
+  GroupHeaderFontSize 11
+}
+
+autonumber
+hide footbox
+
+actor "Pet owner" as Owner
+box "Android client" #FFFFFF
+  boundary "ServiceDetailActivity" as UI
+  control "ApiClient\n«adds Bearer token»" as Client
+  control "ApiService\n«API endpoints»" as Api
+end box
+box "REST API" #FFFFFF
+  control "ReservationController" as Ctrl
+  control "CurrentUser" as CU
+  control "PetRepository" as PetRepo
+  control "ServiceTimeSlotRepository" as SlotRepo
+  control "ReservationRepository" as ResRepo
+  entity "Reservation" as Res
+end box
+database "MySQL" as DB
+
+Owner -> UI : choose pet and time slot,\ntap "Book"
+UI -> Api : createReservation(petId, slotId)
+Api -> Client : attach token (interceptor)
+Client -> Ctrl : POST /reservations
+
+Ctrl -> CU : from(httpRequest)
+CU -> CU : validate token, load user
+CU --> Ctrl : customer
+
+alt customer is null or not PET_OWNER
+  Ctrl --> Client : 401 / 403
+  Client --> UI : error, session cleared,\nback to login
+else customer is a pet owner
+  Ctrl -> PetRepo : findById(petId)
+  PetRepo -> DB : SELECT pets
+  PetRepo --> Ctrl : pet
+  Ctrl -> Ctrl : check pet.owner == customer
+
+  Ctrl -> SlotRepo : findById(slotId)
+  SlotRepo -> DB : SELECT service_time_slots
+  SlotRepo --> Ctrl : timeSlot
+  Ctrl -> Ctrl : check timeSlot.isAvailable()
+
+  Ctrl -> Res : new Reservation(price, PENDING,\npet, timeSlot, customer, null)
+  Ctrl -> ResRepo : save(reservation)
+  ResRepo -> DB : INSERT reservations
+  ResRepo --> Ctrl : reservation
+
+  Ctrl --> Client : 201 Created
+  Client --> UI : onResponse(201)
+  UI -> Owner : "Reservation created"
+end
+
+@enduml

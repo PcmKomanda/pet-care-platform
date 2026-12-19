@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="app.controller.companymanager.forms.TimeSlotFormController"
+      spacing="10.0">
+    <padding>
+        <Insets top="15.0" right="15.0" bottom="15.0" left="15.0"/>
+    </padding>
+    <Label fx:id="formTitleLabel" text="Add time slot" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+    <GridPane hgap="8.0" vgap="8.0">
+        <Label text="Service:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <ComboBox fx:id="serviceField" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+        <Label text="Price:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="priceField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+        <Label text="Max animals:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="maxAnimalsField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+        <Label text="Start date:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <DatePicker fx:id="startDateField" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+        <Label text="Start time:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <TextField fx:id="startTimeField" promptText="HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+        <Label text="End date:" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+        <DatePicker fx:id="endDateField" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+
+        <Label text="End time:" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+        <TextField fx:id="endTimeField" promptText="HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+
+        <Label text="Available:" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+        <CheckBox fx:id="availableField" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+    </GridPane>
+    <HBox spacing="8.0" alignment="BOTTOM_RIGHT">
+        <Button text="Cancel" onAction="#onCancelClick"/>
+        <Button text="Save" onAction="#onSaveClick" defaultButton="true"/>
+    </HBox>
+</VBox>

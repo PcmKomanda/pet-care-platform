@@ -1,0 +1,100 @@
+package app.controller.companymanager.forms;
+
+import app.controller.common.FormController;
+import app.enums.DayOfWeek;
+import app.model.Break;
+import app.model.WorkHours;
+import app.repository.WorkHoursRepository;
+import app.util.FormParsing;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+public class WorkHoursFormController extends FormController {
+
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("HH:mm");
+
+    @FXML private Label formTitleLabel;
+    @FXML private ComboBox<DayOfWeek> dayField;
+    @FXML private TextField startTimeField;
+    @FXML private TextField endTimeField;
+    @FXML private TextArea breaksField;
+
+    private final WorkHoursRepository workHoursRepository = new WorkHoursRepository();
+
+    private int companyId;
+    private Integer editTargetId;
+
+    @FXML public void initialize() {
+        dayField.getItems().addAll(DayOfWeek.values());
+        dayField.getSelectionModel().selectFirst();
+    }
+
+    public void setCompany(int companyId) {
+        this.companyId = companyId;
+    }
+
+    public void setEditTarget(WorkHours workHours) {
+        this.editTargetId = workHours.getId();
+        formTitleLabel.setText("Edit work hours");
+        dayField.getSelectionModel().select(workHours.getDayOfWeek());
+        startTimeField.setText(TIME_FORMAT.format(workHours.getStartTime()));
+        endTimeField.setText(TIME_FORMAT.format(workHours.getEndTime()));
+        StringBuilder breaks = new StringBuilder();
+        for (Break workBreak : workHours.getBreaks()) {
+            if (breaks.length() > 0) {
+                breaks.append(System.lineSeparator());
+            }
+            breaks.append(TIME_FORMAT.format(workBreak.getStartTime()))
+                    .append(" - ")
+                    .append(TIME_FORMAT.format(workBreak.getEndTime()));
+        }
+        breaksField.setText(breaks.toString());
+    }
+
+    @FXML protected void onSaveClick(ActionEvent event) {
+        save(event, () -> {
+            DayOfWeek day = dayField.getSelectionModel().getSelectedItem();
+            LocalTime start = FormParsing.parseTime(startTimeField.getText(),
+                    "Start time must be HH:mm.");
+            LocalTime end = FormParsing.parseTime(endTimeField.getText(),
+                    "End time must be HH:mm.");
+            List<LocalTime[]> desiredBreaks = parseBreaks(breaksField.getText());
+
+            if (editTargetId == null) {
+                workHoursRepository.createWithBreaks(companyId, day, start, end, desiredBreaks);
+            } else {
+                workHoursRepository.updateWithBreaks(editTargetId, day, start, end, desiredBreaks);
+            }
+        }, "Work hours were not saved");
+    }
+
+    private static List<LocalTime[]> parseBreaks(String text) {
+        List<LocalTime[]> breaks = new ArrayList<>();
+        if (text == null || text.isBlank()) {
+            return breaks;
+        }
+        for (String line : text.split("\\R")) {
+            if (line.isBlank()) {
+                continue;
+            }
+            String[] parts = line.split("-");
+            if (parts.length != 2) {
+                throw new IllegalArgumentException("Each break must be \"HH:mm - HH:mm\".");
+            }
+            LocalTime start = FormParsing.parseTime(parts[0], "Each break must be \"HH:mm - HH:mm\".");
+            LocalTime end = FormParsing.parseTime(parts[1], "Each break must be \"HH:mm - HH:mm\".");
+            breaks.add(new LocalTime[]{start, end});
+        }
+        return breaks;
+    }
+}

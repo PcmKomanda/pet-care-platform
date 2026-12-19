@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/service_report_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ServiceReportActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <Button
+            android:id="@+id/back_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Atgal" />
+
+        <TextView
+            android:id="@+id/report_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            tools:text="Rezervacijos #1 ataskaita" />
+
+        <EditText
+            android:id="@+id/report_start"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="Pradžios laikas (YYYY-MM-DD HH:MM)"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/report_end"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Pabaigos laikas (YYYY-MM-DD HH:MM)"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/report_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="Atliktų veiksmų aprašymas"
+            android:inputType="textMultiLine" />
+
+        <EditText
+            android:id="@+id/report_distance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Nueitas atstumas (km)"
+            android:inputType="numberDecimal" />
+
+        <CheckBox
+            android:id="@+id/report_fed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Gyvūnas buvo pamaitintas" />
+
+        <EditText
+            android:id="@+id/report_incident"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Incidentas ar problema"
+            android:inputType="textMultiLine" />
+
+        <EditText
+            android:id="@+id/report_behavior"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Gyvūno elgesio pastabos"
+            android:inputType="textMultiLine" />
+
+        <Button
+            android:id="@+id/save_report_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:text="Išsaugoti" />
+
+    </LinearLayout>
+
+</ScrollView>

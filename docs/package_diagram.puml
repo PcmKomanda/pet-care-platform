@@ -1,0 +1,169 @@
+@startuml Package diagram
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName SansSerif
+skinparam nodesep 30
+skinparam ranksep 30
+left to right direction
+skinparam packageStyle rectangle
+skinparam ArrowColor #334155
+skinparam ArrowFontSize 10
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontSize 13
+}
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  FontSize 11
+}
+skinparam class<<file>> {
+  BackgroundColor #FEF3C7
+  BorderColor #B45309
+  FontSize 11
+}
+
+package "kursinis-app  «Android client»" as Android {
+
+  package "com.example.kursinis_app" as mRoot {
+    class "LoginActivity · SettingsActivity\nOwnerActivity · CompaniesActivity\nSearchServicesActivity · ServiceDetailActivity\nMyPetsActivity · PetFormActivity\nMyReservationsActivity\nOwnerReservationDetailActivity\nReviewsActivity · WriteReviewActivity\nMessagesActivity · MessageThreadActivity\nCaretakerActivity · AssignedReservationsActivity\nCaretakerReservationDetailActivity\nServiceReportActivity" as mActivities
+    class "SessionController\n«token + current user»" as mSession
+  }
+
+  package "...api" as mApi {
+    class "ApiClient\n«adds Bearer token»" as mApiClient
+    class "ApiService\n«API endpoints»" as mApiService
+  }
+
+  package "...model" as mModel {
+    class "*Response · *Summary\n*Request" as mDtos
+  }
+
+  package "res" as mRes {
+    class "layout/activity_*.xml (18)" as mLayout <<file>>
+    class "values/colors · strings · themes\nvalues-night/themes" as mValues <<file>>
+  }
+
+  class "AndroidManifest.xml" as mManifest <<file>>
+  class "build.gradle.kts · libs.versions.toml" as mBuild <<file>>
+}
+
+package "kursinis-api  «REST API»" as Api {
+
+  package "com.example.kursinisapi" as aRoot {
+    class "KursinisApiApplication\n«application entry point»" as aEntry
+  }
+
+  package "...controller" as aCtrl {
+    class "Auth · User · Company · Service · TimeSlot\nWorkHours · VacationPeriod · Reservation\nServiceReport · Review · Comment · Message\nPet · Health" as aControllers
+  }
+
+  package "...dto" as aDto {
+    class "*Request\n*Response · *Summary" as aDtos
+  }
+
+  package "...model" as aModel {
+    class "User · Company · Service · ServiceTimeSlot\nReservation · ServiceReport · ServicePhoto\nReview · Comment · Message · Pet\nWorkHours · Break · VacationPeriod" as aEntities
+  }
+
+  package "...repository" as aRepo {
+    class "*Repository\n«data access interfaces»" as aRepos
+  }
+
+  package "...enums" as aEnums {
+    class "UserRole · AccountStatus · PetSpecies\nReservationStatus · ServiceType\nServiceLocation · ServiceStatus · DayOfWeek" as aEnumTypes
+  }
+
+  package "...util" as aUtil {
+    class "JwtUtil\n«signs · verifies · 24 h»" as aJwt
+    class "CurrentUser · PasswordHasher · Res" as aHelpers
+  }
+
+  class "application.properties\n«datasource · ddl-auto=none · jwt.*»" as aProps <<file>>
+  class "build.gradle · compose.yaml" as aBuild <<file>>
+}
+
+class "MySQL 8.4\n«database · db · port 4000»" as DB #E0F2FE
+
+package "kursinis  «desktop client»" as Desktop {
+
+  package "app" as dApp {
+    class "Launcher\nHelloApplication" as dEntry
+    class "module-info.java\n«module app»" as dModuleInfo <<file>>
+  }
+
+  package "app.controller" as dCtrl {
+    class "LoginController · SettingsController" as dLogin
+    class "shell:  RoleShellController  «abstract»\nAdminController · CompanyManagerController\nPetOwnerController · CaretakerController" as dShell
+    class "common:  FormController  «abstract» · Conversation\nAbstractServicesController\nAbstractReservationsController\nAbstractScheduleController" as dCommon
+    class "admin · companymanager · petowner · caretaker\n(+ forms subpackages)" as dRoleViews
+  }
+
+  package "app.model" as dModel {
+    class "User · Company · Service · ServiceTimeSlot\nReservation · ServiceReport · ServicePhoto\nReview · Comment · Message · Pet\nWorkHours · Break · VacationPeriod" as dEntities
+  }
+
+  package "app.enums" as dEnums {
+    class "UserRole · AccountStatus · PetSpecies\nReservationStatus · ServiceType\nServiceLocation · ServiceStatus · DayOfWeek" as dEnumTypes
+  }
+
+  package "app.repository" as dRepo {
+    class "JpaRepository  «generic»\nUserRepository · CompanyRepository\nServiceRepository · ServiceTimeSlotRepository\nReservationRepository · ServiceReportRepository\nServicePhotoRepository · ReviewRepository\nCommentRepository · MessageRepository\nPetRepository · WorkHoursRepository\nVacationPeriodRepository" as dRepos
+  }
+
+  package "app.util" as dUtil {
+    class "SceneManager · Session · JpaUtil\nAlerts · InlineMessage · FormParsing\nCardList · Cards · Tables\nTableEditing · TableFilters · Converters\nPasswordHasher" as dUtils
+  }
+
+  package "src/main/resources" as dRes {
+    together {
+      class "shell/*.fxml (4)\nlogin.fxml · settings.fxml" as dFxmlShell <<file>>
+      class "*/views/*.fxml (20)" as dFxmlViews <<file>>
+      class "*/forms/*.fxml (14)\ncommon/*.fxml (3)" as dFxmlForms <<file>>
+      class "META-INF/persistence.xml\n«docker / xampp units»" as dPersistence <<file>>
+    }
+  }
+
+  class "pom.xml · compose.yaml" as dBuild <<file>>
+}
+
+' ---------- Desktop ----------
+dApp ..> dCtrl
+dCtrl ..> dUtil
+dCtrl ..> dRepo
+dCtrl ..> dRes
+dRepo ..> dModel
+dRepo ..> dUtil
+dModel ..> dEnums
+dUtil ..> dRes
+dUtil ..> dPersistence
+dPersistence ..> DB
+
+' ---------- REST API ----------
+aEntry ..> aCtrl
+aCtrl ..> aDto
+aCtrl ..> aModel
+aCtrl ..> aRepo
+aCtrl ..> aUtil
+aRepo ..> aModel
+aModel ..> aEnums
+aRepo ..> DB
+
+' ---------- Android ----------
+mActivities ..> mApi
+mActivities ..> mModel
+mActivities ..> mRes
+mApiClient ..> mSession
+mApi ..> mDtos
+mManifest ..> mActivities
+
+' ---------- Cross-system interface ----------
+mApiService ..> aCtrl : HTTP/JSON
+
+' ---------- Reading order (no visual effect) ----------
+Desktop -[hidden]up- Api
+Api -[hidden]up- Android
+
+@enduml

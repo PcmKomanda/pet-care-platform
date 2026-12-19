@@ -1,0 +1,334 @@
+@startuml Class diagram
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam defaultFontName SansSerif
+skinparam nodesep 60
+skinparam ranksep 110
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontSize 12
+}
+skinparam enum {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontSize 12
+}
+
+enum UserRole {
+  PET_OWNER
+  CARETAKER
+  COMPANY_MANAGER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum PetSpecies {
+  DOG
+  CAT
+  BIRD
+  RABBIT
+  FISH
+  OTHER
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ServiceStatus {
+  ACTIVE
+  TEMPORARILY_UNAVAILABLE
+  INACTIVE
+}
+
+enum ServiceType {
+  VETERINARY
+  GROOMING
+  WALKING
+  PET_SITTING
+  BOARDING
+  TRAINING
+  OTHER
+}
+
+enum ServiceLocation {
+  AT_COMPANY
+  AT_OWNER_HOME
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  IN_PROGRESS
+  COMPLETED
+}
+
+class User {
+  -id: int
+  -username: String
+  -fullName: String
+  -email: String
+  -passwordHash: String
+  -role: UserRole
+  -status: AccountStatus
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateProfile()
+  +changePassword()
+  +blockAccount()
+  +unblockAccount()
+  +changeRole()
+  +addPet()
+  +removePet()
+  +setManagedCompany()
+  +setEmployerCompany()
+  +addPerformedService()
+  +removePerformedService()
+  +getAverageRating(): double
+}
+
+class Pet {
+  -id: int
+  -name: String
+  -description: String
+  -species: PetSpecies
+  -breed: String
+  -birthDate: LocalDate
+  -weight: BigDecimal
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateDetails()
+  +changeOwner()
+  +calculateAge(): int
+}
+
+class Company {
+  -id: int
+  -name: String
+  -description: String
+  -address: String
+  -city: String
+  -phoneNumber: String
+  -email: String
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateDetails()
+  +addService()
+  +deactivateService()
+  +addWorkHours()
+  +addVacationPeriod()
+  +getWorkHours(): List<WorkHours>
+  +getVacationPeriods(): List<VacationPeriod>
+  +isOpenAt(): boolean
+  +isOnVacation(): boolean
+  +getAverageRating(): double
+}
+
+class WorkHours {
+  -id: int
+  -dayOfWeek: DayOfWeek
+  -startTime: LocalTime
+  -endTime: LocalTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateDetails()
+  +addBreak()
+  +isOnBreak(): boolean
+}
+
+class Break {
+  -id: int
+  -startTime: LocalTime
+  -endTime: LocalTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateDetails()
+  +covers(): boolean
+}
+
+class VacationPeriod {
+  -id: int
+  -startDate: LocalDate
+  -endDate: LocalDate
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateDetails()
+  +covers(): boolean
+}
+
+class Service {
+  -id: int
+  -name: String
+  -description: String
+  -type: ServiceType
+  -location: ServiceLocation
+  -durationMinutes: int
+  -species: List<PetSpecies>
+  -minPetWeight: BigDecimal
+  -maxPetWeight: BigDecimal
+  -status: ServiceStatus
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateDetails()
+  +changeStatus()
+  +addTimeSlot()
+  +removeTimeSlot()
+  +delete()
+  +checkAvailability(): boolean
+}
+
+class ServiceTimeSlot {
+  -id: int
+  -price: BigDecimal
+  -maxAnimals: int
+  -startDateTime: LocalDateTime
+  -endDateTime: LocalDateTime
+  -isAvailable: boolean
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateDetails()
+  +markAsUnavailable()
+  +markAsAvailable()
+}
+
+class Reservation {
+  -id: int
+  -bookedPrice: BigDecimal
+  -status: ReservationStatus
+  -cancellationReason: String
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +assignCaretaker()
+  +confirm()
+  +reject()
+  +cancel()
+  +start()
+  +complete()
+}
+
+class ServiceReport {
+  -id: int
+  -actualStartTime: LocalDateTime
+  -actualEndTime: LocalDateTime
+  -activityDescription: String
+  -distanceWalked: BigDecimal
+  -isPetFed: Boolean
+  -incidentReport: String
+  -petBehaviorNotes: String
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +startService()
+  +endService()
+  +addActivityDescription()
+  +addIncident()
+  +markPetFed()
+  +addDistanceWalked()
+  +addPetBehaviorNotes()
+  +addPhoto()
+  +delete()
+}
+
+class ServicePhoto {
+  -id: int
+  -fileUrl: String
+  -description: String
+  -uploadedAt: LocalDateTime
+  --
+  +setDescription()
+}
+
+class Review {
+  -id: int
+  -rating: int
+  -comment: String
+  -isActive: Boolean
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +updateReview()
+  +deactivate()
+  +activate()
+}
+
+class Message {
+  -id: int
+  -content: String
+  -sentAt: LocalDateTime
+  -readAt: LocalDateTime
+  -editedAt: LocalDateTime
+  --
+  +markAsRead()
+  +editContent()
+}
+
+class Comment {
+  -id: int
+  -content: String
+  -isDeleted: Boolean
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +editContent()
+  +delete()
+}
+
+' ---------- Relationships ----------
+User "0..1" o-- "0..*" Pet
+Pet "1" -- "0..*" Reservation
+
+User "0..1" -- "0..1" Company : manager
+User "0..*" -- "0..1" Company : employee
+Company "1" *-- "0..*" WorkHours
+WorkHours "1" *-- "0..*" Break
+Company "1" *-- "0..*" VacationPeriod
+
+Company "1" *-- "0..*" Service
+User "0..*" -- "0..*" Service
+Service "1" *-- "0..*" ServiceTimeSlot
+ServiceTimeSlot "1" -- "0..*" Reservation
+
+User "1" -- "0..*" Reservation : customer
+User "0..1" -- "0..*" Reservation : caretaker
+Reservation "1" *-- "0..1" ServiceReport
+ServiceReport "1" *-- "0..*" ServicePhoto
+
+Reservation "1" -- "0..*" Review
+User "1" -- "0..*" Review : author
+Review "0..*" -- "0..1" User : reviewed
+Review "0..*" -- "0..1" Company
+
+Reservation "1" -- "0..*" Message
+User "1" -- "0..*" Message : sends
+User "1" -- "0..*" Message : receives
+
+User "1" -- "0..*" Comment : author
+Comment "0..*" -- "0..1" User : profile
+Comment "0..*" -- "0..1" Company
+Comment "0..1" o-- "0..*" Comment
+
+@enduml

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+             https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+             version="3.2">
+
+    <persistence-unit name="docker">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <class>app.model.Break</class>
+        <class>app.model.Comment</class>
+        <class>app.model.Company</class>
+        <class>app.model.Message</class>
+        <class>app.model.Pet</class>
+        <class>app.model.Reservation</class>
+        <class>app.model.Review</class>
+        <class>app.model.Service</class>
+        <class>app.model.ServicePhoto</class>
+        <class>app.model.ServiceReport</class>
+        <class>app.model.ServiceTimeSlot</class>
+        <class>app.model.User</class>
+        <class>app.model.VacationPeriod</class>
+        <class>app.model.WorkHours</class>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver"
+                      value="com.mysql.cj.jdbc.Driver"/>
+
+
+
+
+            <property name="hibernate.hbm2ddl.auto"
+                      value="update"/>
+
+            <property name="hibernate.show_sql"
+                      value="true"/>
+
+            <property name="hibernate.format_sql"
+                      value="true"/>
+        </properties>
+    </persistence-unit>
+
+    <persistence-unit name="xampp">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <class>app.model.Break</class>
+        <class>app.model.Comment</class>
+        <class>app.model.Company</class>
+        <class>app.model.Message</class>
+        <class>app.model.Pet</class>
+        <class>app.model.Reservation</class>
+        <class>app.model.Review</class>
+        <class>app.model.Service</class>
+        <class>app.model.ServicePhoto</class>
+        <class>app.model.ServiceReport</class>
+        <class>app.model.ServiceTimeSlot</class>
+        <class>app.model.User</class>
+        <class>app.model.VacationPeriod</class>
+        <class>app.model.WorkHours</class>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver"
+                      value="com.mysql.cj.jdbc.Driver"/>
+
+
+
+
+            <property name="hibernate.hbm2ddl.auto"
+                      value="update"/>
+
+            <property name="hibernate.show_sql"
+                      value="true"/>
+
+            <property name="hibernate.format_sql"
+                      value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>

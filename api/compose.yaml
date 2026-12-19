@@ -1,0 +1,19 @@
+name: kursinis
+services:
+  mysql:
+    image: 'mysql:8.4'
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      - 'MYSQL_DATABASE=db'
+      - "MYSQL_PASSWORD=${DB_PASSWORD}"
+      - "MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}"
+      - "MYSQL_USER=${DB_USERNAME}"
+    ports:
+      - '4000:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+
+volumes:
+  mysql_data:
