@@ -6,12 +6,12 @@ The system connects pet owners with pet care providers — veterinary clinics, g
 
 ## Components
 
-| Component | Path | Tech stack | Audience |
-|-----------|------|------------|----------|
-| Android app | `android/` | Kotlin, Retrofit, Material (minSdk 30) | Pet owners & caretakers — talks to the REST API |
-| REST API | `api/` | Java 17, Spring Boot, Gradle, Spring Data JPA, JWT (java-jwt), BCrypt (jBCrypt), MySQL | Backend for the Android app |
-| Desktop app | `desktop/` | Java 21, JavaFX, Maven, Hibernate/JPA, MySQL | Administrators & company managers — connects **directly to the database** |
-| Database | `api/compose.yaml`, `desktop/compose.yaml` | MySQL 8.4 (Docker Compose) | Shared relational database |
+| Component   | Path                                       | Tech stack                                                                             | Audience                                                                  |
+| ----------- | ------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Android app | `android/`                                 | Kotlin, Retrofit, Material (minSdk 30)                                                 | Pet owners & caretakers — talks to the REST API                           |
+| REST API    | `api/`                                     | Java 17, Spring Boot, Gradle, Spring Data JPA, JWT (java-jwt), BCrypt (jBCrypt), MySQL | Backend for the Android app                                               |
+| Desktop app | `desktop/`                                 | Java 21, JavaFX, Maven, Hibernate/JPA, MySQL                                           | Administrators & company managers — connects **directly to the database** |
+| Database    | `api/compose.yaml`, `desktop/compose.yaml` | MySQL 8.4 (Docker Compose)                                                             | Shared relational database                                                |
 
 ## Main features
 
