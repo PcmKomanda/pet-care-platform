@@ -1,1 +1,80 @@
+# Merged from the former api/, desktop/, android/, android/app/ and .idea/ .gitignore files.
+# Patterns containing a slash are anchored to the repo root; plain names apply at any depth.
+
+# === Root ===
 .serena/
+
+# === Build outputs ===
+build/
+target/
+out/
+bin/
+!/api/gradle/wrapper/gradle-wrapper.jar
+!/desktop/.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/out/
+!**/src/test/**/out/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+# === Gradle / Maven / Android ===
+.gradle
+local.properties
+.kotlin
+.cxx
+.externalNativeBuild
+/android/captures
+HELP.md
+
+# === IntelliJ IDEA ===
+*.iml
+*.iws
+*.ipr
+/api/.idea/
+/android/.idea/caches
+/android/.idea/libraries
+/android/.idea/modules.xml
+/android/.idea/workspace.xml
+/android/.idea/navEditor.xml
+/android/.idea/assetWizardSettings.xml
+/android/.idea/shelf/
+/desktop/.idea/modules.xml
+/desktop/.idea/jarRepositories.xml
+/desktop/.idea/compiler.xml
+/desktop/.idea/libraries/
+/desktop/.idea/shelf/
+/desktop/.idea/workspace.xml
+/desktop/.idea/httpRequests/
+/desktop/.idea/queries/
+/desktop/.idea/dataSources/
+/desktop/.idea/dataSources.local.xml
+
+# === Eclipse / STS ===
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# === NetBeans ===
+/api/nbproject/private/
+/api/nbbuild/
+/api/dist/
+/api/nbdist/
+/api/.nb-gradle/
+/desktop/nbproject/private/
+/desktop/nbbuild/
+/desktop/dist/
+/desktop/nbdist/
+/desktop/.nb-gradle/
+
+# === VS Code ===
+.vscode/
+
+# === macOS ===
+.DS_Store
