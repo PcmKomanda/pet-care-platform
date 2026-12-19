@@ -1,5 +1,21 @@
-' https://pdf.plantuml.net/PlantUML_Language_Reference_Guide_en.pdf
 @startuml Class diagram
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam defaultFontName SansSerif
+skinparam nodesep 60
+skinparam ranksep 110
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontSize 12
+}
+skinparam enum {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontSize 12
+}
 
 enum UserRole {
   PET_OWNER
@@ -18,6 +34,7 @@ enum PetSpecies {
   CAT
   BIRD
   RABBIT
+  FISH
   OTHER
 }
 
@@ -62,221 +79,256 @@ enum ReservationStatus {
 }
 
 class User {
-  -id: Integer
+  -id: int
   -username: String
   -fullName: String
   -email: String
   -passwordHash: String
   -role: UserRole
   -status: AccountStatus
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateProfile()
   +changePassword()
   +blockAccount()
   +unblockAccount()
-  +changeRole(newRole: UserRole): void
+  +changeRole()
+  +addPet()
+  +removePet()
+  +setManagedCompany()
+  +setEmployerCompany()
+  +addPerformedService()
+  +removePerformedService()
+  +getAverageRating(): double
 }
 
 class Pet {
-  -id: Integer
+  -id: int
   -name: String
-  -description: String [0..1]
+  -description: String
   -species: PetSpecies
-  -breed: String [0..1]
-  -birthDate: Date
+  -breed: String
+  -birthDate: LocalDate
   -weight: BigDecimal
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateDetails()
-  +calculateAge(): Integer
-  +changeOwner(owner: User)
+  +changeOwner()
+  +calculateAge(): int
 }
 
 class Company {
-  -id: Integer
+  -id: int
   -name: String
-  -description: String [0..1]
+  -description: String
   -address: String
   -city: String
   -phoneNumber: String
   -email: String
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateDetails()
   +addService()
   +deactivateService()
+  +addWorkHours()
+  +addVacationPeriod()
   +getWorkHours(): List<WorkHours>
   +getVacationPeriods(): List<VacationPeriod>
-  +isOpenAt(dateTime: DateTime): Boolean
-  +isOnVacation(date: Date): Boolean
+  +isOpenAt(): boolean
+  +isOnVacation(): boolean
+  +getAverageRating(): double
 }
 
 class WorkHours {
-  -id: Integer
+  -id: int
   -dayOfWeek: DayOfWeek
-  -startTime: Time
-  -endTime: Time
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -startTime: LocalTime
+  -endTime: LocalTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateDetails()
   +addBreak()
-  +isOnBreak(time: Time): Boolean
+  +isOnBreak(): boolean
 }
 
 class Break {
-  -id: Integer
-  -startTime: Time
-  -endTime: Time
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -id: int
+  -startTime: LocalTime
+  -endTime: LocalTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateDetails()
+  +covers(): boolean
 }
 
 class VacationPeriod {
-  -id: Integer
-  -startDate: Date
-  -endDate: Date
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -id: int
+  -startDate: LocalDate
+  -endDate: LocalDate
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateDetails()
+  +covers(): boolean
 }
 
 class Service {
-  -id: Integer
+  -id: int
   -name: String
-  -description: String [0..1]
+  -description: String
   -type: ServiceType
   -location: ServiceLocation
-  -durationMinutes: Integer
+  -durationMinutes: int
   -species: List<PetSpecies>
-  -minPetWeight: BigDecimal [0..1]
-  -maxPetWeight: BigDecimal [0..1]
+  -minPetWeight: BigDecimal
+  -maxPetWeight: BigDecimal
   -status: ServiceStatus
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateDetails()
   +changeStatus()
   +addTimeSlot()
   +removeTimeSlot()
-  +checkAvailability(dateTime: DateTime): Boolean
+  +delete()
+  +checkAvailability(): boolean
 }
 
 class ServiceTimeSlot {
-  -id: Integer
+  -id: int
   -price: BigDecimal
-  -maxAnimals: Integer
-  -startDateTime: DateTime
-  -endDateTime: DateTime
-  -isAvailable: Boolean
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -maxAnimals: int
+  -startDateTime: LocalDateTime
+  -endDateTime: LocalDateTime
+  -isAvailable: boolean
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateDetails()
   +markAsUnavailable()
   +markAsAvailable()
 }
 
 class Reservation {
-  -id: Integer
+  -id: int
   -bookedPrice: BigDecimal
   -status: ReservationStatus
-  -createdAt: DateTime
-  -updatedAt: DateTime
   -cancellationReason: String
-  +cancel()
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
+  +assignCaretaker()
   +confirm()
   +reject()
+  +cancel()
   +start()
   +complete()
 }
 
 class ServiceReport {
-  -id: Integer
-  -actualStartTime: DateTime
-  -actualEndTime: DateTime
-  -activityDescription: String [0..1]
-  -distanceWalked: BigDecimal [0..1]
-  -isPetFed: Boolean [0..1]
-  -incidentReport: String [0..1]
-  -petBehaviorNotes: String [0..1]
-  -createdAt: DateTime
-  -updatedAt: DateTime
+  -id: int
+  -actualStartTime: LocalDateTime
+  -actualEndTime: LocalDateTime
+  -activityDescription: String
+  -distanceWalked: BigDecimal
+  -isPetFed: Boolean
+  -incidentReport: String
+  -petBehaviorNotes: String
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +startService()
   +endService()
-  +addIncident(incidentReport: String)
+  +addActivityDescription()
+  +addIncident()
   +markPetFed()
-  +addDistanceWalked(distance: BigDecimal)
-  +addPetBehaviorNotes(notes: String)
+  +addDistanceWalked()
+  +addPetBehaviorNotes()
+  +addPhoto()
+  +delete()
 }
 
 class ServicePhoto {
-  -id: Integer
+  -id: int
   -fileUrl: String
-  -uploadedAt: DateTime
-  -description: String [0..1]
+  -description: String
+  -uploadedAt: LocalDateTime
+  --
+  +setDescription()
 }
 
 class Review {
-  -id: Integer
-  -rating: Integer
+  -id: int
+  -rating: int
   -comment: String
-  -createdAt: DateTime
-  -updatedAt: DateTime
   -isActive: Boolean
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +updateReview()
   +deactivate()
+  +activate()
 }
 
 class Message {
-  -id: Integer
+  -id: int
   -content: String
-  -sentAt: DateTime
-  -readAt: DateTime
-  -editedAt: DateTime
+  -sentAt: LocalDateTime
+  -readAt: LocalDateTime
+  -editedAt: LocalDateTime
+  --
   +markAsRead()
   +editContent()
 }
 
 class Comment {
-  -id: Integer
+  -id: int
   -content: String
-  -createdAt: DateTime
-  -updatedAt: DateTime
   -isDeleted: Boolean
+  -createdAt: LocalDateTime
+  -updatedAt: LocalDateTime
+  --
   +editContent()
   +delete()
 }
 
-User "0..1" o-- "0..*" Pet : owns
-Pet "1" -- "0..*" Reservation : is booked for
+' ---------- Relationships ----------
+User "0..1" o-- "0..*" Pet
+Pet "1" -- "0..*" Reservation
 
-User "0..1" -- "0..1" Company : manages
-User "0..*" -- "0..1" Company : works for
-Company "1" *-- "0..*" WorkHours : has
-WorkHours "1" *-- "0..*" Break : has
-Company "1" *-- "0..*" VacationPeriod : has
+User "0..1" -- "0..1" Company : manager
+User "0..*" -- "0..1" Company : employee
+Company "1" *-- "0..*" WorkHours
+WorkHours "1" *-- "0..*" Break
+Company "1" *-- "0..*" VacationPeriod
 
-Company "1" *-- "0..*" Service : offers
-User "0..*" -- "0..*" Service : can perform
-Service "1" *-- "0..*" ServiceTimeSlot : has
-ServiceTimeSlot "1" -- "0..*" Reservation : is reserved in
+Company "1" *-- "0..*" Service
+User "0..*" -- "0..*" Service
+Service "1" *-- "0..*" ServiceTimeSlot
+ServiceTimeSlot "1" -- "0..*" Reservation
 
-User "1" -- "0..*" Reservation : makes
-User "0..1" -- "0..*" Reservation : is assigned to
-Reservation "1" *-- "0..1" ServiceReport : has
-ServiceReport "1" *-- "0..*" ServicePhoto : contains
+User "1" -- "0..*" Reservation : customer
+User "0..1" -- "0..*" Reservation : caretaker
+Reservation "1" *-- "0..1" ServiceReport
+ServiceReport "1" *-- "0..*" ServicePhoto
 
-Reservation "1" -- "0..*" Review : has
-User "1" -- "0..*" Review : writes
-Review "0..*" -- "0..1" User : reviews
-Review "0..*" -- "0..1" Company : reviews
+Reservation "1" -- "0..*" Review
+User "1" -- "0..*" Review : author
+Review "0..*" -- "0..1" User : reviewed
+Review "0..*" -- "0..1" Company
 
-Reservation "1" -- "0..*" Message : contains
+Reservation "1" -- "0..*" Message
 User "1" -- "0..*" Message : sends
 User "1" -- "0..*" Message : receives
 
-User "1" -- "0..*" Comment : writes
-Comment "0..*" -- "0..1" User : appears on profile
-Comment "0..*" -- "0..1" Company : appears on profile
-Comment "0..1" *-- "0..*" Comment : has replies
+User "1" -- "0..*" Comment : author
+Comment "0..*" -- "0..1" User : profile
+Comment "0..*" -- "0..1" Company
+Comment "0..1" o-- "0..*" Comment
+
 @enduml

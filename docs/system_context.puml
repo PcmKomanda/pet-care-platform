@@ -1,0 +1,56 @@
+@startuml System context diagram
+
+left to right direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName SansSerif
+skinparam nodesep 30
+skinparam ranksep 55
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+  FontSize 13
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontSize 12
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontSize 12
+}
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #0F172A
+}
+
+' ---------- Actors ----------
+actor "Pet Owner" as Owner
+actor "Caretaker" as Caretaker
+actor "Company Manager" as Manager
+actor "Administrator" as Admin
+
+' ---------- System boundary ----------
+rectangle "Augintinių priežiūros paslaugų sistema" {
+  component "Android app\n(for pet owners and caretakers)" as Mobile
+  component "REST API\n(Spring Boot, JWT, port 8080)" as Api
+  component "Desktop app\n(JavaFX, for managers and admins)" as Desktop
+}
+
+' ---------- External system ----------
+database "MySQL 8.4" as DB
+
+' ---------- Channels ----------
+Owner -- Mobile
+Caretaker -- Mobile
+Manager -- Desktop
+Admin -- Desktop
+
+' ---------- Interfaces ----------
+Mobile --> Api
+Api --> DB
+Desktop --> DB
+
+@enduml

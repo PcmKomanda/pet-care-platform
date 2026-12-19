@@ -1,0 +1,85 @@
+@startuml Sequence - service report
+
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #334155
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #F8FAFC
+  ParticipantFontSize 12
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #F1F5F9
+  GroupBorderColor #94A3B8
+  GroupHeaderFontSize 11
+}
+
+autonumber
+hide footbox
+
+actor "Caretaker" as Care
+box "Android client" #FFFFFF
+  boundary "CaretakerReservationDetailActivity" as Detail
+  boundary "ServiceReportActivity" as Report
+  control "ApiService\n«API endpoints»" as Api
+end box
+box "REST API" #FFFFFF
+  control "ReservationController" as ResCtrl
+  control "ServiceReportController" as RepCtrl
+  control "CurrentUser" as CU
+  control "ReservationRepository" as ResRepo
+  control "ServiceReportRepository" as RepRepo
+  entity "Reservation" as Res
+  entity "ServiceReport" as SR
+end box
+database "MySQL" as DB
+
+Care -> Detail : open assigned reservation
+Detail -> Api : getReservation(id)
+Api -> ResCtrl : GET /reservations/{id}
+ResCtrl -> CU : current user
+ResCtrl -> ResRepo : findByIdWithDetails(id)
+ResRepo -> DB : SELECT reservations
+ResCtrl --> Detail : 200 (CONFIRMED)
+
+Care -> Detail : tap "Start"
+Detail -> Api : startReservation(id)
+Api -> ResCtrl : PUT /reservations/{id}/start
+ResCtrl -> Res : start()
+ResCtrl -> ResRepo : save(reservation)
+ResRepo -> DB : UPDATE reservations
+ResCtrl --> Detail : 200 (IN_PROGRESS)
+
+Care -> Detail : tap "Service report"
+Detail -> Report : open form(reservationId)
+Care -> Report : fill times, description,\ndistance, fed flag, incident
+Report -> Api : createReport(request)
+Api -> RepCtrl : POST /reports
+
+RepCtrl -> CU : current user
+RepCtrl -> ResRepo : findByIdWithDetails(reservationId)
+ResRepo -> DB : SELECT reservations
+
+alt not assigned caretaker
+  RepCtrl --> Api : 403 Forbidden
+else report exists or reservation cancelled / rejected
+  RepCtrl --> Api : 409 Conflict
+else valid
+  RepCtrl -> SR : new ServiceReport(start, end,\ndescription, distance, fed,\nincident, behaviour, reservation)
+  RepCtrl -> RepRepo : save(report)
+  RepRepo -> DB : INSERT service_reports
+  RepCtrl --> Api : 201 Created
+end
+
+Api --> Report : onResponse(201)
+Report -> Care : "Report saved"
+
+Care -> Detail : tap "Complete"
+Detail -> Api : completeReservation(id)
+Api -> ResCtrl : PUT /reservations/{id}/complete
+ResCtrl -> Res : complete()
+ResCtrl -> ResRepo : save(reservation)
+ResRepo -> DB : UPDATE reservations
+ResCtrl --> Detail : 200 (COMPLETED)
+
+@enduml

@@ -1,0 +1,152 @@
+@startuml Use case diagram
+
+left to right direction
+skinparam shadowing false
+' skinparam linetype polyline 
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam defaultFontName SansSerif
+skinparam nodesep 20
+skinparam ranksep 40
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontSize 12
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  FontSize 12
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #0F172A
+}
+
+' ---------- Actors ----------
+actor "User" as User
+actor "Pet Owner" as Owner
+actor "Caretaker" as Caretaker
+actor "Company Manager" as Manager
+actor "Administrator" as Admin
+
+User <|-- Owner
+User <|-- Caretaker
+User <|-- Manager
+User <|-- Admin
+
+' ---------- System ----------
+rectangle "Augintinių priežiūros paslaugų sistema" as System {
+
+  package "Account Management" {
+    usecase "Register" as UC_Register
+    usecase "Log In" as UC_Login
+    usecase "Check Account Status" as UC_AccountStatus
+    usecase "Manage Profile" as UC_Profile
+  }
+
+  package "Pet Management" {
+    usecase "Manage Pets" as UC_Pets
+  }
+
+  package "Service Search and Booking" {
+    usecase "Search and Filter Services" as UC_Search
+    usecase "View Company Profile" as UC_CompanyView
+    usecase "Book Service" as UC_Book
+    usecase "View Available Slots" as UC_FreeSlots
+  }
+
+  package "Booking Management" {
+    usecase "View My Reservations" as UC_MyReservations
+    usecase "Cancel Reservation" as UC_Cancel
+    usecase "View Service Report" as UC_ViewReport
+  }
+
+  package "Service Delivery" {
+    usecase "View Assigned Reservations" as UC_Assigned
+    usecase "Perform Service" as UC_Perform
+    usecase "Fill Service Report" as UC_Report
+    usecase "Record Incident" as UC_Incident
+  }
+
+  package "Company Management" {
+    usecase "Manage Services" as UC_Services
+    usecase "Assign Caretakers" as UC_AssignCaretaker
+    usecase "Manage Schedule" as UC_Schedule
+    usecase "Manage Company Reservations" as UC_CompanyReservations
+  }
+
+  package "Communication" {
+    usecase "Message about Reservation" as UC_Messages
+    usecase "Comment on Provider Profile" as UC_Comment
+    usecase "Reply to Comment" as UC_CommentReply
+  }
+
+  package "Reviews" {
+    usecase "Leave Review" as UC_ReviewCreate
+    usecase "Rate Client" as UC_ClientReview
+  }
+
+  package "Administration" {
+    usecase "Manage Users" as UC_AdminUsers
+    usecase "Block User" as UC_AdminBlock
+    usecase "Manage Companies" as UC_AdminCompanies
+    usecase "Moderate Content" as UC_AdminModerate
+  }
+}
+
+' ---------- Account management ----------
+Owner -- UC_Register
+User -- UC_Login
+User -- UC_Profile
+UC_Login ..> UC_AccountStatus : <<include>>
+
+' ---------- Pets ----------
+Owner -- UC_Pets
+
+' ---------- Search and booking ----------
+Owner -- UC_Search
+Owner -- UC_CompanyView
+Owner -- UC_Book
+UC_Book ..> UC_FreeSlots : <<include>>
+
+' ---------- Bookings ----------
+Owner -- UC_MyReservations
+Owner -- UC_Cancel
+Owner -- UC_ViewReport
+
+' ---------- Service delivery ----------
+Caretaker -- UC_Assigned
+Caretaker -- UC_Perform
+UC_Perform ..> UC_Report : <<include>>
+UC_Incident ..> UC_Report : <<extend>>
+
+' ---------- Company management ----------
+Manager -- UC_Services
+Manager -- UC_AssignCaretaker
+Manager -- UC_Schedule
+Manager -- UC_CompanyReservations
+
+' ---------- Communication ----------
+Owner -- UC_Messages
+Caretaker -- UC_Messages
+Manager -- UC_Messages
+User -- UC_Comment
+UC_Comment ..> UC_CommentReply : <<include>>
+
+' ---------- Reviews ----------
+Owner -- UC_ReviewCreate
+Caretaker -- UC_ClientReview
+
+' ---------- Administration ----------
+Admin -- UC_AdminUsers
+UC_AdminBlock ..> UC_AdminUsers : <<extend>>
+Admin -- UC_AdminCompanies
+Admin -- UC_AdminModerate
+
+@enduml

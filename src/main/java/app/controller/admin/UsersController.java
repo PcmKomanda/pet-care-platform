@@ -3,6 +3,7 @@ package app.controller.admin;
 import app.controller.admin.forms.UserFormController;
 import app.enums.AccountStatus;
 import app.enums.UserRole;
+import app.model.Company;
 import app.model.User;
 import app.repository.CompanyRepository;
 import app.repository.UserRepository;
@@ -19,7 +20,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.ComboBoxTableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.util.StringConverter;
 
 import java.io.IOException;
 
@@ -30,6 +33,7 @@ public class UsersController {
     @FXML private TableColumn<User, String> usernameColumn;
     @FXML private TableColumn<User, String> fullNameColumn;
     @FXML private TableColumn<User, String> emailColumn;
+    @FXML private TableColumn<User, Company> companyColumn;
     @FXML private TableColumn<User, UserRole> roleColumn;
     @FXML private TableColumn<User, AccountStatus> statusColumn;
     @FXML private Button blockButton;
@@ -47,6 +51,7 @@ public class UsersController {
         usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
         fullNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
         emailColumn.setCellValueFactory(new PropertyValueFactory<>("email"));
+        companyColumn.setCellValueFactory(new PropertyValueFactory<>("employerCompany"));
         roleColumn.setCellValueFactory(new PropertyValueFactory<>("role"));
         statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
 
@@ -55,6 +60,18 @@ public class UsersController {
                 (user, value) -> user.updateProfile(value, user.getEmail()));
         TableEditing.editableText(emailColumn, userRepository,
                 (user, value) -> user.updateProfile(user.getFullName(), value));
+        companyColumn.setCellFactory(ComboBoxTableCell.forTableColumn(new StringConverter<>() {
+            @Override
+            public String toString(Company company) {
+                return company == null ? "" : company.getName();
+            }
+
+            @Override
+            public Company fromString(String text) {
+                return null;
+            }
+        }, companyRepository.findAll().toArray(new Company[0])));
+        companyColumn.setOnEditCommit(this::onCompanyEditCommit);
         TableEditing.editableComboBox(roleColumn, userRepository, User::changeRole, UserRole.values());
         TableEditing.editableComboBox(statusColumn, userRepository, (user, status) -> {
             if (status == AccountStatus.BLOCKED) {
@@ -79,14 +96,25 @@ public class UsersController {
     }
 
     private static String searchText(User user) {
+        Company employer = user.getEmployerCompany();
         return String.join(" ",
                 user.getUsername(),
                 user.getFullName(),
-                user.getEmail());
+                user.getEmail(),
+                employer == null ? "" : employer.getName());
     }
 
     private void reloadUsers() {
-        users.setAll(userRepository.findAll());
+        users.setAll(userRepository.findAllWithEmployerCompany());
+    }
+
+    private void onCompanyEditCommit(TableColumn.CellEditEvent<User, Company> event) {
+        try {
+            userRepository.updateEmployerCompany(event.getRowValue(), event.getNewValue());
+        } catch (RuntimeException e) {
+            Alerts.error("Change rejected", e.getMessage());
+        }
+        reloadUsers();
     }
 
     @FXML protected void onAddClick() throws IOException {

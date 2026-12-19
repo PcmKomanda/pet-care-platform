@@ -23,7 +23,7 @@
             <Label text="Users" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
             <HBox spacing="8.0" alignment="CENTER_LEFT">
                 <Label text="Search:"/>
-                <TextField fx:id="searchField" promptText="Search username, full name or email..."
+                <TextField fx:id="searchField" promptText="Search username, full name, email or company..."
                            HBox.hgrow="ALWAYS"/>
                 <Label text="Role:"/>
                 <ComboBox fx:id="roleFilter"/>
@@ -39,6 +39,7 @@
                 <TableColumn fx:id="usernameColumn" text="Username"/>
                 <TableColumn fx:id="fullNameColumn" text="Full name"/>
                 <TableColumn fx:id="emailColumn" text="Email"/>
+                <TableColumn fx:id="companyColumn" text="Company"/>
                 <TableColumn fx:id="roleColumn" text="Role"/>
                 <TableColumn fx:id="statusColumn" text="Status"/>
             </columns>

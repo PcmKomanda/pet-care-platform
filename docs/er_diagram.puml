@@ -1,0 +1,235 @@
+@startuml ER diagram
+
+hide circle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName SansSerif
+skinparam nodesep 25
+skinparam ranksep 45
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontSize 12
+}
+skinparam ArrowColor #475569
+
+entity "users" as users {
+  * id : INT <<PK>>
+  --
+  * username : VARCHAR(255) <<UNIQUE>>
+  * full_name : VARCHAR(255)
+  * email : VARCHAR(255)
+  * password_hash : VARCHAR(255)
+  * role : VARCHAR(32)
+  * status : VARCHAR(32)
+  employer_company_id : INT <<FK companies.id>>
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "companies" as companies {
+  * id : INT <<PK>>
+  --
+  manager_id : INT <<FK users.id>> <<UNIQUE>>
+  * name : VARCHAR(255)
+  description : TEXT
+  * address : VARCHAR(255)
+  * city : VARCHAR(255)
+  * phone_number : VARCHAR(255)
+  * email : VARCHAR(255)
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "pets" as pets {
+  * id : INT <<PK>>
+  --
+  owner_id : INT <<FK users.id>>
+  * name : VARCHAR(255)
+  description : TEXT
+  * species : VARCHAR(32)
+  breed : VARCHAR(255)
+  * birth_date : DATE
+  * weight : DECIMAL(10,2)
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "services" as services {
+  * id : INT <<PK>>
+  --
+  * company_id : INT <<FK companies.id>>
+  * name : VARCHAR(255)
+  description : TEXT
+  * type : VARCHAR(32)
+  * location : VARCHAR(32)
+  * duration_minutes : INT
+  min_pet_weight : DECIMAL(10,2)
+  max_pet_weight : DECIMAL(10,2)
+  * status : VARCHAR(32)
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "service_species" as service_species {
+  * service_id : INT <<FK services.id>>
+  * species : VARCHAR(32)
+}
+
+entity "service_performers" as service_performers {
+  * service_id : INT <<FK services.id>>
+  * performer_id : INT <<FK users.id>>
+}
+
+entity "service_time_slots" as service_time_slots {
+  * id : INT <<PK>>
+  --
+  * service_id : INT <<FK services.id>>
+  * price : DECIMAL(10,2)
+  * max_animals : INT
+  * start_date_time : DATETIME
+  * end_date_time : DATETIME
+  * is_available : BOOLEAN
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "work_hours" as work_hours {
+  * id : INT <<PK>>
+  --
+  * company_id : INT <<FK companies.id>>
+  * day_of_week : VARCHAR(16)
+  * start_time : TIME
+  * end_time : TIME
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "breaks" as breaks {
+  * id : INT <<PK>>
+  --
+  * work_hours_id : INT <<FK work_hours.id>>
+  * start_time : TIME
+  * end_time : TIME
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "vacation_periods" as vacation_periods {
+  * id : INT <<PK>>
+  --
+  * company_id : INT <<FK companies.id>>
+  * start_date : DATE
+  * end_date : DATE
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "reservations" as reservations {
+  * id : INT <<PK>>
+  --
+  * pet_id : INT <<FK pets.id>>
+  * service_time_slot_id : INT <<FK service_time_slots.id>>
+  * customer_id : INT <<FK users.id>>
+  caretaker_id : INT <<FK users.id>>
+  * booked_price : DECIMAL(10,2)
+  * status : VARCHAR(32)
+  cancellation_reason : TEXT
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "service_reports" as service_reports {
+  * id : INT <<PK>>
+  --
+  * reservation_id : INT <<FK reservations.id>> <<UNIQUE>>
+  actual_start_time : DATETIME
+  actual_end_time : DATETIME
+  activity_description : TEXT
+  distance_walked : DECIMAL(10,2)
+  is_pet_fed : BOOLEAN
+  incident_report : TEXT
+  pet_behavior_notes : TEXT
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "service_photos" as service_photos {
+  * id : INT <<PK>>
+  --
+  * service_report_id : INT <<FK service_reports.id>>
+  * file_url : VARCHAR(255)
+  description : TEXT
+  * uploaded_at : DATETIME
+}
+
+entity "reviews" as reviews {
+  * id : INT <<PK>>
+  --
+  * author_id : INT <<FK users.id>>
+  reviewed_user_id : INT <<FK users.id>>
+  reviewed_company_id : INT <<FK companies.id>>
+  * reservation_id : INT <<FK reservations.id>>
+  * rating : INT
+  comment : TEXT
+  * is_active : BOOLEAN
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "messages" as messages {
+  * id : INT <<PK>>
+  --
+  * reservation_id : INT <<FK reservations.id>>
+  * sender_id : INT <<FK users.id>>
+  * receiver_id : INT <<FK users.id>>
+  * content : TEXT
+  * sent_at : DATETIME
+  read_at : DATETIME
+  edited_at : DATETIME
+}
+
+entity "comments" as comments {
+  * id : INT <<PK>>
+  --
+  * author_id : INT <<FK users.id>>
+  parent_comment_id : INT <<FK comments.id>>
+  company_id : INT <<FK companies.id>>
+  profile_owner_id : INT <<FK users.id>>
+  * content : TEXT
+  * is_deleted : BOOLEAN
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+users |o--o{ pets
+users |o--o| companies
+companies |o--o{ users
+companies ||--o{ services
+companies ||--o{ work_hours
+work_hours ||--o{ breaks
+companies ||--o{ vacation_periods
+services ||--o{ service_species
+services ||--o{ service_performers
+users ||--o{ service_performers
+services ||--o{ service_time_slots
+service_time_slots ||--o{ reservations
+pets ||--o{ reservations
+users ||--o{ reservations
+users |o--o{ reservations
+reservations ||--o| service_reports
+service_reports ||--o{ service_photos
+reservations ||--o{ reviews
+users ||--o{ reviews
+users |o--o{ reviews
+companies |o--o{ reviews
+reservations ||--o{ messages
+users ||--o{ messages
+users ||--o{ messages
+users ||--o{ comments
+users |o--o{ comments
+comments |o--o{ comments
+companies |o--o{ comments
+
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml Sequence - caretaker assignment
+
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #334155
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #F8FAFC
+  ParticipantFontSize 12
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #F1F5F9
+  GroupBorderColor #94A3B8
+  GroupHeaderFontSize 11
+}
+
+autonumber
+hide footbox
+
+actor "Company manager" as Manager
+box "Desktop client (JavaFX)" #FFFFFF
+  boundary "ReservationsController" as Ctrl
+  control "SceneManager" as Scene
+  boundary "CaretakerAssignmentFormController" as Form
+  control "UserRepository" as UserRepo
+  control "ReservationRepository" as ResRepo
+  control "JpaUtil" as Jpa
+  entity "Reservation" as Res
+end box
+database "MySQL" as DB
+
+Manager -> Ctrl : select PENDING reservation,\nclick "Assign caretaker"
+Ctrl -> Scene : showModal("caretaker-assignment.fxml")
+Scene --> Ctrl : form opened
+
+Ctrl -> UserRepo : findByEmployerCompanyWithAssignedReservations(company)
+UserRepo -> DB : SELECT caretakers of company
+UserRepo --> Ctrl : employees
+
+Ctrl -> ResRepo : findByIdForCaretakerAssignment(id)
+ResRepo -> DB : SELECT reservation + pet + slot
+ResRepo --> Ctrl : reservation
+
+Ctrl -> Form : setEmployees(employees)
+Ctrl -> Form : setReservation(reservation)
+
+Manager -> Form : choose caretaker, click "Save"
+Form -> Res : assignCaretaker(caretaker)
+Form -> ResRepo : update(reservation)
+ResRepo -> Jpa : merge + commit
+Jpa -> DB : UPDATE reservations\nSET caretaker_id = ?
+
+Form --> Ctrl : onSaved, dialog closed
+Ctrl -> ResRepo : findByCompanyWithDetails(company)
+ResRepo -> DB : SELECT reservations of company
+ResRepo --> Ctrl : reservations
+Ctrl -> Manager : refresh table,\ncaretaker column filled
+
+@enduml

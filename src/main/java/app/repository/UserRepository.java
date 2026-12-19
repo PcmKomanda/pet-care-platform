@@ -17,6 +17,20 @@ public class UserRepository extends JpaRepository<User> {
         return first("SELECT u FROM User u WHERE u.username = :username", "username", username);
     }
 
+    public List<User> findAllWithEmployerCompany() {
+        return findAllFetching("employerCompany");
+    }
+
+    public void updateEmployerCompany(User user, Company company) {
+        inTransaction(em -> {
+            User managedUser = em.find(User.class, user.getId());
+            Company managedCompany = company == null
+                    ? null
+                    : em.find(Company.class, company.getId());
+            managedUser.setEmployerCompany(managedCompany);
+        });
+    }
+
     public List<User> findByEmployerCompany(Company company) {
         return many("SELECT u FROM User u WHERE u.employerCompany = :company",
                 "company", company);
