@@ -36,6 +36,32 @@ dependencies {
 
 }
 
+tasks.named('bootRun') {
+    def dotenvFile = file('.env')
+    inputs.file(dotenvFile).optional()
+
+    doFirst {
+        if (dotenvFile.isFile()) {
+            dotenvFile.getText('UTF-8').readLines().each { rawLine ->
+                def line = rawLine.trim()
+                if (line && !line.startsWith('#') && line.contains('=')) {
+                    def separator = line.indexOf('=')
+                    def key = line.substring(0, separator).trim()
+                    def value = line.substring(separator + 1).trim()
+                    def quote = value.take(1)
+                    if (value.length() >= 2 && quote in ['"', "'"] && value.endsWith(quote)) {
+                        value = value.substring(1, value.length() - 1)
+                    }
+                    if (key) {
+                        def existing = System.getenv(key)
+                        environment(key, existing == null || existing.trim().isEmpty() ? value : existing)
+                    }
+                }
+            }
+        }
+    }
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }

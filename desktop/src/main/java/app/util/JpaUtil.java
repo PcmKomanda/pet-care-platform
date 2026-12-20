@@ -10,7 +10,7 @@ import java.util.Map;
 public class JpaUtil {
 
     private static final String PERSISTENCE_UNIT =
-            System.getProperty("db.unit", System.getenv().getOrDefault("DB_UNIT", "docker"));
+            System.getProperty("db.unit", Dotenv.getOrDefault("DB_UNIT", "docker"));
 
     private static EntityManagerFactory factory;
 
@@ -26,9 +26,9 @@ public class JpaUtil {
     }
 
     private static String requiredEnvironment(String name) {
-        String value = System.getenv(name);
+        String value = Dotenv.get(name);
         if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Missing required environment variable: " + name);
+            throw new IllegalStateException("Missing required environment variable or .env entry: " + name);
         }
         return value;
     }
