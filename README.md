@@ -30,12 +30,22 @@ The system connects pet owners with pet care providers — veterinary clinics, g
 
 Prerequisites: Docker, JDK 17+ (API), JDK 21 (desktop), Android Studio (Android app).
 
-1. **Start the database** (MySQL 8.4 on `localhost:4000`, database `db`, user `${DB_USERNAME}` / password `${DB_PASSWORD}`):
+Before starting, configure these environment variables in your shell or IDE:
+
+- `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` — the JDBC connection used by the API and desktop app.
+- `DB_ROOT_PASSWORD` — the MySQL root password used by Docker Compose.
+- `JWT_SECRET` — a long, random secret used by the API to sign JWTs.
+
+Docker Compose can read the database variables from an untracked `.env` file in `api/` or `desktop/`. `.env` files are ignored by Git; never commit real credentials.
+
+1. **Start the database** (MySQL 8.4 on `localhost:4000`, database `db`):
 
    ```bash
    cd api
    docker compose up -d
    ```
+
+   Compose reads `DB_USERNAME`, `DB_PASSWORD`, and `DB_ROOT_PASSWORD` from the environment or `api/.env`.
 
 2. **Run the REST API** (default port `8080`):
 
@@ -44,6 +54,8 @@ Prerequisites: Docker, JDK 17+ (API), JDK 21 (desktop), Android Studio (Android 
    ./gradlew bootRun
    ```
 
+   The API requires `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET`.
+
 3. **Run the desktop app**:
 
    ```bash
@@ -51,9 +63,7 @@ Prerequisites: Docker, JDK 17+ (API), JDK 21 (desktop), Android Studio (Android 
    ./mvnw clean javafx:run
    ```
 
-   The desktop app connects via JPA using a persistence unit defined in `desktop/src/main/resources/META-INF/persistence.xml`:
-   - `docker` — `jdbc:mysql://localhost:4000/db` (${DB_USERNAME}/${DB_PASSWORD}), matches the Compose database;
-   - `xampp` — `jdbc:mysql://localhost:3306/db` (credentials supplied through environment variables).
+   The desktop app requires `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. The optional `DB_UNIT` variable selects `docker` (the default) or `xampp`; use `localhost:4000` for Docker or `localhost:3306` for XAMPP in `DB_URL`.
 
    The schema is managed by the desktop app (`hibernate.hbm2ddl.auto=update`); the API expects it to already exist (`ddl-auto=none`), so start the desktop app at least once before using the API.
 

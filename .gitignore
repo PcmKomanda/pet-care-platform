@@ -4,6 +4,11 @@
 # === Root ===
 .serena/
 
+# === Local credentials ===
+.env
+.env.*
+!.env.example
+
 # === Build outputs ===
 build/
 target/
